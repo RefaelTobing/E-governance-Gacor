@@ -1,7 +1,7 @@
 {
   "dataset": "geoportal_rth_koordinat",
   "sumber": "geoportal",
-  "downloaded_at": "2026-10-28T16:40:35+07:00",
+  "downloaded_at": "2026-11-04T20:36:24+07:00",
   "total_rows": 6515,
   "columns": [
     "OBJECTID",
