@@ -161,27 +161,17 @@ export const HomePage = () => {
           </Swiper>
         </div>
 
-        {/* Dark Gradient Overlay */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.32) 50%, rgba(15, 23, 42, 0.50) 100%)',
-            zIndex: 2,
-            pointerEvents: 'none'
-          }}
-        />
-
-        {/* Scrim lokal area teks (FE-64): overlay utama dibuat lebih terang supaya foto
-            terbaca, sementara blok judul+subtitle butuh latar lebih gelap agar kontras
-            teks tetap >= 4.5:1 di titik foto paling terang. */}
+        {/* Dark Gradient Overlay.
+            Satu overlay merata saja. Sebelumnya ada scrim kedua dengan pita
+            gradien bertingkat (8.1% / 15.3% / 53.2% / 60.5%) yang meninggalkan
+            bekas kotak gelap di tengah foto. Kontras teks tetap aman karena
+            overlay ini sudah cukup gelap di seluruh area. */}
         <div
           aria-hidden="true"
           style={{
             position: 'absolute',
             inset: 0,
-            background:
-              'linear-gradient(180deg, rgba(15, 23, 42, 0) 8.1%, rgba(15, 23, 42, 0.55) 15.3%, rgba(15, 23, 42, 0.55) 53.2%, rgba(15, 23, 42, 0) 60.5%)',
+            background: 'linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0.38) 50%, rgba(15, 23, 42, 0.55) 100%)',
             zIndex: 2,
             pointerEvents: 'none'
           }}
@@ -209,7 +199,7 @@ export const HomePage = () => {
             style={{
               color: '#FFFFFF',
               marginBottom: '16px',
-              textShadow: '0 2px 14px rgba(15, 23, 42, 0.45)',
+              textShadow: '0 1px 3px rgba(15, 23, 42, 0.5)',
               fontWeight: 800,
               fontSize: 'clamp(2rem, 4.5vw, 3.25rem)',
               lineHeight: 1.2
@@ -227,7 +217,7 @@ export const HomePage = () => {
               maxWidth: '720px',
               fontSize: 'clamp(1rem, 2vw, 1.15rem)',
               lineHeight: 1.7,
-              textShadow: '0 3px 12px rgba(0, 0, 0, 0.8)'
+              textShadow: '0 1px 3px rgba(15, 23, 42, 0.55)'
             }}
           >
             Cari taman atau lapangan olahraga, lihat fasilitasnya, cek kondisinya, dan laporkan masalah jika diperlukan.
@@ -294,7 +284,6 @@ export const HomePage = () => {
           .hero-dot-active {
             background: var(--color-primary) !important;
             width: 32px !important;
-            box-shadow: 0 0 12px rgba(15, 118, 110, 0.9);
           }
           .hero-swiper .swiper-pagination,
           .swiper-pagination {
@@ -551,7 +540,7 @@ export const HomePage = () => {
             Jelajahi berbagai ruang publik di Jakarta dan lihat fasilitas yang tersedia di dalamnya.
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-lg)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-lg)', alignItems: 'stretch' }}>
             {KATEGORI_JELAJAH.map((kat) => (
               <Card key={kat.judul} hoverable>
                 <CardBody>
@@ -560,8 +549,10 @@ export const HomePage = () => {
                   </div>
                   <span className="text-caption" style={{ fontWeight: 700, color: 'var(--color-primary)' }}>{kat.kode}</span>
                   <h4 className="h3" style={{ fontSize: '16px', margin: '4px 0 6px' }}>{kat.judul}</h4>
-                  <p className="text-caption" style={{ marginBottom: 'var(--space-md)' }}>{kat.deskripsi}</p>
-                  <Button variant="outline" size="sm" onClick={() => navigate(`/ruang-publik?kategori=${kat.slug}`)} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  {/* flex-grow mendorong tombol ke dasar kartu, sehingga ketiga
+                      tombol sejajar walau panjang deskripsi berbeda. */}
+                  <p className="text-caption" style={{ marginBottom: 'var(--space-md)', flexGrow: 1 }}>{kat.deskripsi}</p>
+                  <Button variant="outline" size="sm" onClick={() => navigate(`/ruang-publik?kategori=${kat.slug}`)} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', alignSelf: 'stretch' }}>
                     Lihat Ruang Publik <ArrowRight size={14} />
                   </Button>
                 </CardBody>

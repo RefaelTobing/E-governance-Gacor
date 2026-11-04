@@ -49,20 +49,19 @@ export const KeamananPage = () => {
   };
 
   return (
-    <div className="container" style={{ maxWidth: '720px', padding: 0 }}>
-      <div className="profil-section-head">
-        <h2 className="h2">Keamanan & Kata Sandi</h2>
-      </div>
-
+    <div style={{ maxWidth: '720px', margin: '0 auto' }}>
+      {/* Judul sudah tampil di topbar AkunLayout, jadi tidak diulang di sini. */}
       <form className="profil-form-card" onSubmit={handleSubmit} noValidate>
         <div className="form-group">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-sm)' }}>
             <label className="form-label" htmlFor="pass-current">Kata Sandi Saat Ini</label>
             <button
               type="button"
               className="profil-show-pass"
               onClick={() => setShowPass((v) => !v)}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '12px', color: 'var(--color-primary)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+              aria-pressed={showPass}
+              aria-controls="pass-current pass-new pass-confirm"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '12px', color: 'var(--color-primary)', display: 'inline-flex', alignItems: 'center', gap: '4px', padding: 0 }}
             >
               {showPass ? <EyeOff size={14} /> : <Eye size={14} />} {showPass ? 'Sembunyikan' : 'Lihat'} Sandi
             </button>
@@ -130,7 +129,7 @@ export const KeamananPage = () => {
           <Lock size={16} aria-hidden="true" /> Perbarui Kata Sandi
         </button>
 
-        <span className="text-caption" style={{ textAlign: 'center', display: 'block' }}>
+        <span className="text-caption" style={{ textAlign: 'center', display: 'block', marginBottom: 0 }}>
           Sandi minimal 8 karakter kombinasi huruf dan angka.
         </span>
       </form>
