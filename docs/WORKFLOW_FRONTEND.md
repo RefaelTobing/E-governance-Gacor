@@ -81,7 +81,7 @@ Repo sudah **jauh melampaui** gambaran di `docs/WORKFLOWFE.md` dan `docs/Structu
 
 **Temuan baru 2026-10-31 (sudah diperbaiki):**
 
-- `LogoRuka.png` berada di root `apps/web/`, bukan `public/`, sehingga tidak ikut `npm run build` dan logo pecah di setiap build production. Dipindah ke `public/` beserta `favicon.ico`.
+- `LogoRuka.png` berada di root `apps/web/`, bukan `public/`, sehingga tidak ikut `npm run build` dan logo pecah di setiap build production. Dipindah ke `public/` beserta `favicon.ico`; sejak optimasi 2026-11-04 diganti `LogoRuka-128.webp`/`LogoRuka-256.webp` (552 KB -> 5/11 KB).
 - `DEFAULT_RADIUS_KM` bernilai 700 km, bukan ±10 km seperti diminta FE-09. Kini 10 km.
 - `useRuteOsrm` mengabaikan `distance`/`duration` dari OSRM, padahal FE-15 meminta estimasi jarak/waktu. Kini dikembalikan sebagai `jarakMeter`/`durasiDetik`.
 - `alert()`/`confirm()` masih dipakai di `KelolaAdminPage` dan tombol bagikan `DetailRuangPublikPage`. Diganti error inline dan label tombol.
@@ -111,6 +111,14 @@ Repo sudah **jauh melampaui** gambaran di `docs/WORKFLOWFE.md` dan `docs/Structu
 - **State:** data server → hook fitur; sesi login → `AuthContext` (satu-satunya global context); filter → URL; form belum submit → state lokal. Jangan tambah state library baru.
 - **Env:** hanya `config/api.js`/`config/constants.js` yang boleh baca `import.meta.env` (`VITE_API_BASE_URL`, `VITE_OSRM_BASE_URL`, `VITE_DEFAULT_RADIUS_KM`, `VITE_FAKE_GPS_THRESHOLD_M`).
 - **Token visual:** pakai CSS variables yang sudah ada di `index.css`; jangan nilai Tailwind/inline arbitrer bila token mewakili keputusan yang sama. Spasi kelipatan 4px (4/8/12/16/24/32/48/64).
+
+### 6.1 Performa Aset & Peta
+
+- **Gambar hero/logo:** simpan sebagai WebP/AVIF, ukuran sesuai tampilan (logo 128/256 px), dan sertakan `width`/`height` + `decoding="async"`.
+- **Gambar konten:** semua `<img>` non-hero memakai `loading="lazy"`; hanya gambar above-the-fold pertama yang `eager`.
+- **Peta:** jangan mount Leaflet sebelum bagian peta mendekati viewport (`IntersectionObserver`). Pakai `updateWhenIdle`, `keepBuffer`, `detectRetina={false}`, dan satu objek ikon marker bersama.
+- **Data besar:** hindari fetch ribuan baris berurutan; batch pertama dulu, sisanya paralel, dan deduplikasi berdasarkan `id`.
+- **Ukur dari build:** `npm run build && npm run preview`, bukan `npm run dev`, karena StrictMode menggandakan effect di dev.
 
 ---
 

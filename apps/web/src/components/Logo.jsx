@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 /**
  * Logo — Komponen reusable untuk branding RuangTerbuka.
- * Menampilkan ikon/gambar LogoRuka.png beserta teks branding 2 baris rapi.
+ * Menampilkan ikon WebP 128/256 px beserta teks branding 2 baris rapi.
  *
  * Props:
  * @param {'sm' | 'md' | 'lg'} size - Ukuran logo (default: 'md')
@@ -44,8 +44,12 @@ export const Logo = ({
       }}
     >
       <img
-        src="/LogoRuka.png"
+        src="/LogoRuka-128.webp"
+        srcSet="/LogoRuka-128.webp 1x, /LogoRuka-256.webp 2x"
         alt="Logo RuangTerbuka"
+        width={config.imgSize}
+        height={config.imgSize}
+        decoding="async"
         style={{
           width: `${config.imgSize}px`,
           height: `${config.imgSize}px`,

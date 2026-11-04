@@ -213,7 +213,7 @@ export const DetailStatusLaporanPage = () => {
                   aria-label="Perbesar foto dokumentasi"
                   style={{ position: 'relative', aspectRatio: '1 / 1', width: '100%', borderRadius: 'var(--radius-md)', overflow: 'hidden', marginBottom: '8px', padding: 0, border: 'none', background: 'none', cursor: 'zoom-in', display: 'block' }}
                 >
-                  <img src={laporan.foto} alt={`Dokumentasi ${laporan.fasilitasNama || 'fasilitas'}`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={laporan.foto} alt={`Dokumentasi ${laporan.fasilitasNama || 'fasilitas'}`} loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
                 </button>
               ) : (
                 <div style={{ height: '120px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--color-bg-main)', borderRadius: 'var(--radius-md)', color: 'var(--color-text-muted)', marginBottom: '8px' }}>
@@ -272,6 +272,7 @@ export const DetailStatusLaporanPage = () => {
         <img
           src={laporan.foto}
           alt="Dokumentasi ukuran penuh"
+          decoding="async"
           style={{ width: '100%', maxHeight: '70vh', objectFit: 'contain', display: 'block', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--color-bg-main)' }}
         />
       </Modal>

@@ -255,6 +255,15 @@ dilepas.
 Bucket belum public atau policy `select` belum dibuat. Ulangi bagian bucket di
 atas.
 
+**Gambar upload terasa besar/lambat**
+Sejak optimasi performa, backend mengubah upload ke WebP dan membatasi sisi
+terpanjang ke 1600 px sebelum disimpan. Jika masih lambat, cek apakah file lama
+di bucket Supabase berasal dari sebelum perubahan ini.
+
+**Ingin mematikan GZip**
+Respons JSON besar dikompres GZip secara default. Set `ENABLE_GZIP=false` di
+`backend/.env` bila kompresi sudah ditangani reverse proxy/CDN.
+
 **Backend 500 di semua endpoint**
 Koneksi Supabase gagal. Cek `DATABASE_URL` di `backend/.env` (host pooler,
 password), lalu tes `select 1` seperti di atas.

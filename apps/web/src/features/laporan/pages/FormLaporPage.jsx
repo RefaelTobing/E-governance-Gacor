@@ -584,6 +584,7 @@ export const FormLaporPage = () => {
                       <img
                         src={fotoPreview}
                         alt="Preview Foto Bukti"
+                        decoding="async"
                         style={{ maxWidth: '100%', maxHeight: '220px', objectFit: 'contain' }}
                       />
                     </div>

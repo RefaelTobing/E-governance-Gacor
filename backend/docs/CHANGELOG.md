@@ -21,6 +21,12 @@ Changelog ini ditulis **bersamaan** dengan saat task dicentang di
 - Pekerjaan yang bukan task kode (dokumen, konfigurasi) memakai label **Dokumen** / **Chore**.
 - Isi ringkas: satu baris per task. Detail teknis cukup di task guide dan commit message.
 
+## 2026-11-04
+
+- **[Chore]** Optimasi performa gambar & peta - frontend memakai logo WebP 128/256 px (552 KB -> 5/11 KB), hero WebP (total ~1,2 MB -> ~580 KB) dengan lazy loading slide non-pertama, atribut `loading`/`decoding` pada gambar kartu/galeri, batch `getAllPublicSpaces` per gelombang paralel (1200 baris: 2 RTT, bukan 3), dan peta OSM di-mount saat mendekati viewport dengan `preferCanvas`/`updateWhenIdle`/`keepBuffer`/`detectRetina=false` + ikon marker bersama. Backend: GZip respons >1 KB (`ENABLE_GZIP`, default true), `Cache-Control: public, max-age=31536000, immutable` untuk `/uploads`, dan resize upload ke maksimal 1600 px + WebP q82 dengan EXIF tetap dipertahankan. Verifikasi: `pytest tests/unit -q` **193 passed**; `npm test` **50 passed**; `npm run build` sukses; black-box **258/258**; Playwright **24 passed**; cek manual GZip + Cache-Control + resize upload 2400x1800 -> 1600x1200 lulus.
+
+---
+
 ## 2026-10-29
 
 - **[BE-58 revisi]** Like per foto galeri, bukan per laporan - target like pindah dari `laporan_id` ke `foto_url` (migration `c1d2e3f4a5b6`, backfill dari `laporan.foto_url`, unique `(foto_url, user_id)`), sehingga foto laporan warga, unggahan admin, dan foto resmi Satu Data sama-sama bisa disukai. Endpoint lama `POST`/`DELETE /reports/{id}/like` dihapus, diganti `POST`/`DELETE /public-spaces/{id}/photos/like` (400 bila URL bukan bagian galeri ruang publik itu; 409/404 seperti sebelumnya). `GET /public-spaces/{id}` menambah `foto_meta[]` (`url`, `sumber`, `like_count`, `liked_by_me`) + token opsional; `foto[]` tetap `list[str]`. `urutan_foto_utama` dan `foto_utama_per_ruang_publik` memilih foto utama dari sumber mana pun; `hapus_foto` ikut membersihkan like pada URL tersebut. Verifikasi: upgrade -> downgrade -> upgrade bersih (like lama utuh); 401/400/201/409/200/404 sesuai; foto resmi ber-2 like menggantikan foto laporan sebagai `image_url` di detail dan daftar; `npm run build` sukses.

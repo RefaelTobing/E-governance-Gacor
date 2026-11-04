@@ -546,12 +546,13 @@ Upload berkas foto bukti fisik masalah fasilitas (multipart/form-data). Endpoint
 - **Format diizinkan:** `image/jpeg`, `image/png`, `image/webp`
 - **Batas ukuran:** 5 MB (`settings.MAX_UPLOAD_SIZE`)
 - **Validasi:** MIME whitelist, ukuran berkas, dan magic bytes header.
-- **Rate limit (BE-26):** berbagi hitungan dengan `POST /reports` — 10 percobaan per kunci (user login / IP anonim) per 10 menit; kelebihan → `429` + header `Retry-After`.
+- **Normalisasi:** gambar diubah ke WebP (kualitas 82) dan sisi terpanjang dibatasi 1600 px; EXIF tetap dipertahankan untuk validasi GPS laporan.
+- **Rate limit (BE-26):** berbagi hitungan dengan `POST /reports` �?" 10 percobaan per kunci (user login / IP anonim) per 10 menit; kelebihan �+' `429` + header `Retry-After`.
 
 **Response Berhasil (201 Created):**
 ```json
 {
-  "url": "/uploads/laporan/9fd34df4046e45458173186dfa329515.jpg"
+  "url": "/uploads/laporan/9fd34df4046e45458173186dfa329515.webp"
 }
 ```
 
@@ -571,7 +572,13 @@ Upload berkas foto bukti fisik masalah fasilitas (multipart/form-data). Endpoint
 GET /uploads/<path>
 ```
 
-Mount `StaticFiles` melayani berkas dari direktori `storage/` (atau `UPLOAD_DIR`). Contoh: `http://localhost:8000/uploads/laporan/xxx.jpg`.
+Mount `StaticFiles` melayani berkas dari direktori `storage/` (atau `UPLOAD_DIR`). Contoh: `http://localhost:8000/uploads/laporan/xxx.webp`.
+
+Berkas `/uploads/*` memakai nama unik dan dikirim dengan `Cache-Control: public, max-age=31536000, immutable`.
+
+### Kompresi Respons
+
+Respons JSON besar (di atas 1 KB) dikompres GZip bila `ENABLE_GZIP=true` (default). Matikan lewat env `ENABLE_GZIP=false` bila reverse proxy sudah menangani kompresi.
 
 ---
 

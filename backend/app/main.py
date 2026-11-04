@@ -2,6 +2,7 @@ import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from app.core.config import settings
 from app.api.v1.api import api_router
@@ -17,11 +18,27 @@ app = FastAPI(
 # save_upload_file berujung 404. Saat Supabase aktif, URL-nya absolut ke
 # Supabase, jadi mount hanya relevan untuk fallback lokal/testing.
 os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")
+
+
+class CachedStaticFiles(StaticFiles):
+    """StaticFiles dengan cache jangka panjang untuk file bernama unik."""
+
+    def file_response(self, full_path, stat_result, scope, status_code=200):
+        response = super().file_response(full_path, stat_result, scope, status_code)
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+
+app.mount("/uploads", CachedStaticFiles(directory=settings.UPLOAD_DIR), name="uploads")
 
 # Rate limit dipasang sebelum CORS: middleware terakhir yang ditambah = terluar,
 # jadi CORS harus paling akhir supaya header tetap menempel pada respons 429.
 app.add_middleware(RateLimitMiddleware)
+
+# Kompresi respons JSON besar (mis. daftar 1200 ruang publik) agar transfer
+# lebih ringan. Minimum 1 KB supaya respons kecil tidak kena overhead.
+if settings.ENABLE_GZIP:
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 # Set all CORS enabled origins
 _origins = [

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
@@ -55,6 +55,10 @@ const createCustomIcon = (color = '#10b981') =>
     iconAnchor: [16, 32],
     popupAnchor: [0, -36],
   });
+
+// Satu ikon dipakai bersama seluruh marker. Membuat divIcon baru per marker
+// pada setiap render membuang CPU saat filter berubah.
+const IKON_RUANG = createCustomIcon('#10b981');
 
 // FE-08: Custom styling untuk bubble cluster marker agar konsisten dengan warna brand.
 const createClusterCustomIcon = (cluster) => {
@@ -115,6 +119,31 @@ const PetaSebaranLokasi = ({
   const pusatLng = hasUserLocation ? userLocation.lng : JAKARTA_CENTER.lng;
   const userCoords = hasUserLocation ? [userLocation.lat, userLocation.lng] : null;
   const [mapCenter, setMapCenter] = useState([pusatLat, pusatLng]);
+  const wadahPetaRef = useRef(null);
+  const [petaSiap, setPetaSiap] = useState(false);
+
+  // Tunda mount Leaflet sampai peta mendekati viewport. Tile OSM dan 1200
+  // marker tidak perlu dimulai saat pengguna masih membaca hero/filter.
+  useEffect(() => {
+    if (loading) return undefined;
+    const node = wadahPetaRef.current;
+    if (!node) return undefined;
+    if (typeof IntersectionObserver === 'undefined') {
+      setPetaSiap(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setPetaSiap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [loading]);
 
   useEffect(() => {
     setMapCenter((prev) => (prev[0] === pusatLat && prev[1] === pusatLng ? prev : [pusatLat, pusatLng]));
@@ -156,7 +185,7 @@ const PetaSebaranLokasi = ({
 
   return (
     <div style={{ position: 'relative', width: '100%' }}>
-      <div style={{ position: 'relative', height: TINGGI_PETA, width: '100%' }}>
+      <div ref={wadahPetaRef} style={{ position: 'relative', height: TINGGI_PETA, width: '100%' }}>
         {onSetManualLocation && (
           <div
             style={{
@@ -212,12 +241,16 @@ const PetaSebaranLokasi = ({
           </div>
         )}
 
-        <MapContainer
-          center={mapCenter}
-          zoom={DEFAULT_ZOOM}
-          style={{ height: '100%', width: '100%', zIndex: 0, filter: 'grayscale(20%) contrast(1.05)' }}
-          scrollWheelZoom={false}
-        >
+        {petaSiap ? (
+          <MapContainer
+            center={mapCenter}
+            zoom={DEFAULT_ZOOM}
+            preferCanvas
+            minZoom={10}
+            maxZoom={19}
+            style={{ height: '100%', width: '100%', zIndex: 0, filter: 'grayscale(20%) contrast(1.05)' }}
+            scrollWheelZoom={false}
+          >
           <RecenterMap center={mapCenter} />
           {/* FE-45: pinch trackpad (wheel + ctrlKey) mengezoom peta, bukan halaman. */}
           <PetaZoomPinch />
@@ -226,6 +259,10 @@ const PetaSebaranLokasi = ({
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            updateWhenIdle
+            keepBuffer={2}
+            detectRetina={false}
+            maxZoom={19}
           />
 
           {userCoords && (
@@ -270,6 +307,8 @@ const PetaSebaranLokasi = ({
           <MarkerClusterGroup
             chunkedLoading
             showCoverageOnHover={false}
+            removeOutsideVisibleBounds
+            animate={false}
             disableClusteringAtZoom={17}
             iconCreateFunction={createClusterCustomIcon}
           >
@@ -277,7 +316,7 @@ const PetaSebaranLokasi = ({
               <Marker
                 key={item.id}
                 position={[item.computedLat, item.computedLng]}
-                icon={createCustomIcon('#10b981')}
+                icon={IKON_RUANG}
               >
                 <Popup minWidth={200}>
                   <div style={{ padding: '4px 0' }}>
@@ -326,7 +365,24 @@ const PetaSebaranLokasi = ({
               </Marker>
             ))}
           </MarkerClusterGroup>
-        </MapContainer>
+          </MapContainer>
+        ) : (
+          <div
+            style={{
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              backgroundColor: 'var(--color-bg-main)',
+              color: 'var(--color-text-muted)',
+            }}
+          >
+            <MapPin size={24} color="var(--color-text-muted)" />
+            <span className="text-small">Peta dimuat saat Anda mendekati bagian ini...</span>
+          </div>
+        )}
       </div>
     </div>
   );
