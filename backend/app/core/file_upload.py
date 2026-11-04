@@ -2,7 +2,7 @@ import io
 import os
 from uuid import uuid4
 from fastapi import UploadFile, HTTPException, status
-from PIL import Image
+from PIL import Image, ImageOps
 from supabase import create_client, Client
 from app.core.config import settings
 
@@ -13,18 +13,27 @@ ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/jpg", "image/webp"]
 WEBP_QUALITY = 82
 WEBP_METHOD = 6
 
+# Batas dimensi sisi terpanjang. Foto ponsel 12 MP tidak perlu dikirim penuh
+# ke kartu/galeri; 1600 px masih tajam untuk layar besar dan jauh lebih ringan.
+MAX_IMAGE_DIMENSION = 1600
+
 
 def _webp_dari(data: bytes) -> bytes:
-    """Normalkan gambar (JPEG/PNG) ke WebP.
+    """Normalkan gambar (JPEG/PNG/WebP) ke WebP, resize, dan pertahankan EXIF.
 
     EXIF dipertahankan supaya ekstraksi GPS bukti laporan (BE-23) tetap bekerja -
     tanpa ini, koordinat EXIF hilang saat transcoding.
     """
     try:
         with Image.open(io.BytesIO(data)) as img:
-            exif = img.info.get("exif")
+            # Terapkan orientasi EXIF lebih dulu supaya foto ponsel tidak miring,
+            # lalu ambil EXIF hasil transpose untuk disimpan kembali.
+            img = ImageOps.exif_transpose(img)
             if img.mode not in ("RGB", "RGBA"):
                 img = img.convert("RGB")
+            if max(img.size) > MAX_IMAGE_DIMENSION:
+                img.thumbnail((MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION), Image.LANCZOS)
+            exif = img.info.get("exif")
             keluaran = io.BytesIO()
             opsi = {"format": "WEBP", "quality": WEBP_QUALITY, "method": WEBP_METHOD}
             if exif:
@@ -110,9 +119,14 @@ def save_upload_file(file: UploadFile, subfolder: str) -> str:
     data = file.file.read()
 
     # Semua unggahan disimpan sebagai WebP. WebP yang sudah WebP diteruskan apa
-    # adanya agar kualitas tidak turun karena re-encode.
+    # adanya agar kualitas tidak turun karena re-encode, kecuali dimensinya
+    # melebihi batas dan perlu dikecilkan.
     if ext != ".webp":
         data = _webp_dari(data)
+    else:
+        with Image.open(io.BytesIO(data)) as img:
+            if max(img.size) > MAX_IMAGE_DIMENSION:
+                data = _webp_dari(data)
 
     unique_filename = f"{uuid4().hex}.webp"
 

@@ -367,7 +367,7 @@ export const DetailModerasiPage = () => {
                       aria-label="Perbesar foto bukti"
                       style={{ width: '100%', aspectRatio: '4 / 3', padding: 0, border: 'none', background: 'var(--color-bg-main)', borderRadius: 'var(--radius-md)', overflow: 'hidden', cursor: 'zoom-in', display: 'block' }}
                     >
-                      <img src={laporan.foto} alt="Bukti Foto" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+                      <img src={laporan.foto} alt="Bukti Foto" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
                     </button>
                   ) : (
                     <div style={{ width: '100%', aspectRatio: '4 / 3', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--color-bg-main)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -578,6 +578,7 @@ export const DetailModerasiPage = () => {
         <img
           src={laporan.foto}
           alt="Bukti foto ukuran penuh"
+          decoding="async"
           style={{ width: '100%', maxHeight: '70vh', objectFit: 'contain', display: 'block', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--color-bg-main)' }}
         />
       </Modal>

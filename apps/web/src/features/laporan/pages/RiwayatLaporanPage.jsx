@@ -218,7 +218,7 @@ export const RiwayatLaporanPage = () => {
                     className="riwayat-ruang-foto"
                     style={{ padding: 0, border: 'none', background: 'none', cursor: 'zoom-in' }}
                   >
-                    <img src={item.foto} alt={item.fasilitasNama} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={item.foto} alt={item.fasilitasNama} loading="lazy" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
                   </button>
                 ) : (
                   <div className="riwayat-ruang-foto" style={{ backgroundColor: 'var(--color-bg-main)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -314,6 +314,7 @@ export const RiwayatLaporanPage = () => {
           <img
             src={fotoDiperbesar.src}
             alt={fotoDiperbesar.alt}
+            decoding="async"
             style={{ width: '100%', maxHeight: '70vh', objectFit: 'contain', display: 'block', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--color-bg-main)' }}
           />
         )}

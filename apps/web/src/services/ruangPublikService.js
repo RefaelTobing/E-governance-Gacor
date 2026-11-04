@@ -125,19 +125,41 @@ const BATAS_BATCH = 50;
 export const getAllPublicSpaces = async ({ lat, lng } = {}) => {
   const PER_BATCH = 500;
   const semua = [];
+  const idTerlihat = new Set();
 
-  for (let batch = 0; batch < BATAS_BATCH; batch++) {
-    // radius: null menetralkan default 5000 di getPublicSpaces, supaya tidak
-    // ada baris yang tersaring keluar sebelum sempat dimuat.
-    const data = await getPublicSpaces({ lat, lng, radius: null, skip: semua.length, limit: PER_BATCH });
-    if (!Array.isArray(data) || data.length === 0) break;
+  const tambah = (data) => {
+    if (!Array.isArray(data) || data.length === 0) return 0;
+    let baru = 0;
+    for (const item of data) {
+      if (!item?.id || idTerlihat.has(item.id)) continue;
+      idTerlihat.add(item.id);
+      semua.push(item);
+      baru += 1;
+    }
+    return baru;
+  };
 
-    // Backend yang mengabaikan `skip` akan mengulang baris pertama terus;
-    // berhenti sebelum datanya jadi dobel.
-    if (semua.length > 0 && data[0]?.id === semua[0]?.id) break;
+  const ambil = (skip) =>
+    getPublicSpaces({ lat, lng, radius: null, skip, limit: PER_BATCH });
 
-    semua.push(...data);
-    if (data.length < PER_BATCH) break;
+  const pertama = await ambil(0);
+  if (!Array.isArray(pertama) || pertama.length === 0) return semua;
+  tambah(pertama);
+  if (pertama.length < PER_BATCH) return semua;
+
+  // Ambil sisa batch per gelombang dua request paralel. Untuk 1200 baris
+  // hasilnya 1 request pertama + 2 request paralel, bukan 3 request berantai.
+  let nextSkip = PER_BATCH;
+  while (nextSkip < BATAS_BATCH * PER_BATCH) {
+    const hasil = await Promise.all([ambil(nextSkip), ambil(nextSkip + PER_BATCH)]);
+    let adaBaru = 0;
+    for (const data of hasil) adaBaru += tambah(data);
+
+    const habis = hasil.some(
+      (data) => !Array.isArray(data) || data.length < PER_BATCH
+    );
+    if (habis || adaBaru === 0) break;
+    nextSkip += PER_BATCH * 2;
   }
 
   return semua;

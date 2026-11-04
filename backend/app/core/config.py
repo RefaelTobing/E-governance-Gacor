@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     RATE_LIMIT_MAX: int = 10
     RATE_LIMIT_WINDOW_S: int = 600
 
+    # Kompresi GZip untuk respons JSON besar (mis. daftar 1200 ruang publik).
+    # Dimatikan di test karena TestClient menutup body sebelum gzip selesai.
+    ENABLE_GZIP: bool = True
+
     # Jadwal pipeline ETL (cron 5 field, zona WIB), hanya dibaca
     # `python -m app.etl.scheduler`. Default "0 2 * * *" = tiap hari 02:00 WIB.
     ETL_JADWAL: str = "0 2 * * *"

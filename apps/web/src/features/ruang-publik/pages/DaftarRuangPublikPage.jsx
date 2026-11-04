@@ -590,7 +590,13 @@ export const DaftarRuangPublikPage = () => {
               <div className="kartu-ruang">
                 <div className="kartu-ruang-foto">
                   {item.image ? (
-                    <img src={item.image} alt={item.nama} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img
+                      src={item.image}
+                      alt={item.nama}
+                      loading="lazy"
+                      decoding="async"
+                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
                   ) : (
                     <FotoRuangPlaceholder kategoriId={item.kategori_id} iconSize={34} />
                   )}

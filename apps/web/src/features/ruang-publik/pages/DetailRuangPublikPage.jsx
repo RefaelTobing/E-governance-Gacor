@@ -706,6 +706,8 @@ export const DetailRuangPublikPage = () => {
                   alt={galeriFoto.length > 1
                     ? `Foto ${fotoTerpilih + 1} dari ${galeriFoto.length}: ${detail.nama}`
                     : `Foto ${detail.nama}`}
+                  loading="eager"
+                  decoding="async"
                   style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               ) : (
@@ -955,6 +957,7 @@ export const DetailRuangPublikPage = () => {
                       src={url}
                       alt={`Foto ${detail.nama} ke-${idx + 1}`}
                       loading="lazy"
+                      decoding="async"
                       style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                   </button>
@@ -1152,6 +1155,7 @@ export const DetailRuangPublikPage = () => {
             <img
               src={galeriFoto[fotoTerpilih]}
               alt={`Foto ${detail.nama} ke-${fotoTerpilih + 1}`}
+              decoding="async"
               style={{ maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain', borderRadius: 'var(--radius-md)' }}
             />
             {metaFoto[galeriFoto[fotoTerpilih]] && (

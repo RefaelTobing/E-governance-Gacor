@@ -8,13 +8,8 @@ import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
 
-// Import Hero Images
-import heroImg1 from '../../../slidderHero/1.jpg';
-import heroImg2 from '../../../slidderHero/2.png';
-import heroImg3 from '../../../slidderHero/3.jpg';
-import heroImg4 from '../../../slidderHero/4.jpg';
-
-import { MOCK_CATEGORIES } from '../../../data/mockData';
+// Import Hero Images lewat mockData agar satu sumber (WebP, sudah dikompres).
+import { HERO_SLIDES, MOCK_CATEGORIES } from '../../../data/mockData';
 import { Button, SearchInput, Card, CardBody, StatusBadge, CategoryChip, Skeleton, EmptyState } from '../../../components';
 import { getPublicSpaces } from '../../../services/ruangPublikService';
 import FotoRuangPlaceholder from '../components/FotoRuangPlaceholder';
@@ -22,29 +17,6 @@ import FotoRuangPlaceholder from '../components/FotoRuangPlaceholder';
 // Warna judul hero (FE-64). Satu warna solid, bukan gradien; nilainya dipilih
 // setelah mengukur kontras terhadap foto + overlay tergelap/terang (target >= 4.5:1).
 const WARNA_JUDUL_HERO = '#FFFFFF';
-
-const HERO_SLIDES = [
-  {
-    image: heroImg1,
-    title: 'Taman Suropati',
-    location: 'Menteng, Jakarta Pusat'
-  },
-  {
-    image: heroImg2,
-    title: 'Tebet Eco Park',
-    location: 'Tebet, Jakarta Selatan'
-  },
-  {
-    image: heroImg3,
-    title: 'Hutan Kota GBK',
-    location: 'Senayan, Jakarta Pusat'
-  },
-  {
-    image: heroImg4,
-    title: 'Taman Lapangan Banteng',
-    location: 'Sawah Besar, Jakarta Pusat'
-  }
-];
 
 // Kategori jelajah: memakai kategori_id nyata dari backend (bukan dikarang),
 // agar tautan "Lihat Ruang Publik" benar-benar menyaring dengan benar.
@@ -149,6 +121,8 @@ export const HomePage = () => {
                 <img
                   src={slide.image}
                   alt={slide.title}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
                   style={{
                     width: '100%',
                     height: '100%',
@@ -366,6 +340,8 @@ export const HomePage = () => {
                         <img
                           src={featuredSpaces[0].image}
                           alt={featuredSpaces[0].nama}
+                          loading="lazy"
+                          decoding="async"
                           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                         />
                       ) : (
@@ -450,6 +426,8 @@ export const HomePage = () => {
                         <img
                           src={item.image}
                           alt={item.nama}
+                          loading="lazy"
+                          decoding="async"
                           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                         />
                       ) : (
