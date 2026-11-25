@@ -3,11 +3,11 @@
  * Dipisahkan dari komponen UI untuk memudahkan transisi ke FastAPI Backend.
  */
 
-// Import Hero Images (WebP, sudah dikompres dari aset sumber).
-import heroImg1 from '../slidderHero/1.webp';
-import heroImg2 from '../slidderHero/2.webp';
-import heroImg3 from '../slidderHero/3.webp';
-import heroImg4 from '../slidderHero/4.webp';
+// Import Hero Images (Upscaled HD .1 files - format WebP untuk performa & ketajaman optimal).
+import heroImg1 from '../slidderHero/1.1.webp';
+import heroImg2 from '../slidderHero/2.1.webp';
+import heroImg3 from '../slidderHero/3.1.webp';
+import heroImg4 from '../slidderHero/4.1.webp';
 
 export const HERO_SLIDES = [
   {

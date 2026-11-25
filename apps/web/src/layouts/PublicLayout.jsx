@@ -5,7 +5,6 @@ import Button from '../components/Button';
 import Logo from '../components/Logo';
 import ProfileDropdown from '../components/ProfileDropdown';
 
-
 export const PublicLayout = () => {
   const { user, role, logout } = useAuth();
   const location = useLocation();
@@ -46,11 +45,6 @@ export const PublicLayout = () => {
                 <li>
                   <NavLink to="/laporan-saya" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                     Laporan Saya
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink to="/tentang" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-                    Tentang
                   </NavLink>
                 </li>
               </ul>
@@ -118,10 +112,10 @@ export const PublicLayout = () => {
             <div>
               <h4 className="footer-col-title">Layanan Publik</h4>
               <ul className="footer-links">
-                <li><Link to="/ruang-publik" className="footer-link">Daftar Taman & RPTRA</Link></li>
-                <li><Link to="/ruang-publik" className="footer-link">Pengaduan Fasilitas</Link></li>
-                <li><a href="#komunitas" className="footer-link">Jadwal Kegiatan Komunitas</a></li>
-                <li><a href="#izin" className="footer-link">Izin Pemanfaatan Ruang</a></li>
+                <li><Link to="/home#ruang" className="footer-link">Daftar Taman dan RPTRA</Link></li>
+                <li><Link to="/home#alur" className="footer-link">Cara Melapor</Link></li>
+                <li><Link to="/home#fasilitas" className="footer-link">Kondisi Fasilitas</Link></li>
+                <li><Link to="/home#faq" className="footer-link">Pertanyaan Umum (FAQ)</Link></li>
               </ul>
             </div>
 
@@ -132,7 +126,7 @@ export const PublicLayout = () => {
                 <li><a href="https://jakarta.go.id" target="_blank" rel="noreferrer" className="footer-link">Portal Resmi Pemprov DKI</a></li>
                 <li><a href="https://jaki.jakarta.go.id" target="_blank" rel="noreferrer" className="footer-link">JAKI (Jakarta Kini)</a></li>
                 <li><a href="https://smartcity.jakarta.go.id" target="_blank" rel="noreferrer" className="footer-link">Jakarta Smart City</a></li>
-                <li><a href="https://dinastaman.jakarta.go.id" target="_blank" rel="noreferrer" className="footer-link">Dinas Bina Marga DKI</a></li>
+                <li><a href="https://satudata.jakarta.go.id" target="_blank" rel="noreferrer" className="footer-link">Satu Data Jakarta</a></li>
               </ul>
             </div>
           </div>
@@ -140,7 +134,7 @@ export const PublicLayout = () => {
           {/* Footer Bottom Copyright */}
           <div className="footer-bottom">
             <div>
-              © 2025 Pemerintah Provinsi DKI Jakarta · RuangTerbuka. Hak Cipta Dilindungi.
+              © 2026 Pemerintah Provinsi DKI Jakarta · RuangTerbuka. Hak Cipta Dilindungi.
             </div>
             <div className="footer-bottom-links">
               <Link to="/pengaturan-tema" className="footer-link">Pengaturan Tema</Link>

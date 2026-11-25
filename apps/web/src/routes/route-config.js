@@ -22,7 +22,7 @@ export const routes = [
   { path: "/ruang-publik/:id/lapor", component: "features/laporan/pages/FormLaporPage", layout: "public" },
   { path: "/laporan-saya", component: "features/laporan/pages/RiwayatLaporanPage", layout: "public", protected: true },
   { path: "/laporan-saya/:id", component: "features/laporan/pages/DetailStatusLaporanPage", layout: "public", protected: true },
-  { path: "/tentang", component: "features/tentang/pages/TentangPage", layout: "public" },
+  { path: "/tentang", redirectTo: "/home" },
   // Tema bisa diakses tanpa login: preferensi tampilan bukan data pribadi.
   { path: "/pengaturan-tema", component: "features/profil/pages/PengaturanTemaPage", layout: "public" },
   { path: "/login", component: "features/auth/pages/LoginPage", layout: "public" },

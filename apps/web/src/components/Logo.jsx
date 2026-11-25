@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import logo128 from '../assets/LogoRuka-128.webp';
+import logo256 from '../assets/LogoRuka-256.webp';
 
 /**
  * Logo — Komponen reusable untuk branding RuangTerbuka.
@@ -30,6 +32,7 @@ export const Logo = ({
   style = {},
   className = '',
 }) => {
+  const [imgError, setImgError] = useState(false);
   const config = sizeConfig[size] || sizeConfig.md;
 
   const content = (
@@ -43,21 +46,36 @@ export const Logo = ({
         ...style,
       }}
     >
-      <img
-        src="/LogoRuka-128.webp"
-        srcSet="/LogoRuka-128.webp 1x, /LogoRuka-256.webp 2x"
-        alt="Logo RuangTerbuka"
-        width={config.imgSize}
-        height={config.imgSize}
-        decoding="async"
-        style={{
-          width: `${config.imgSize}px`,
-          height: `${config.imgSize}px`,
-          objectFit: 'contain',
-          borderRadius: 'var(--radius-xs)',
-          flexShrink: 0,
-        }}
-      />
+      {imgError ? (
+        <svg
+          width={config.imgSize}
+          height={config.imgSize}
+          viewBox="0 0 32 32"
+          aria-hidden="true"
+          style={{ flexShrink: 0 }}
+        >
+          <circle cx="11" cy="13" r="7" fill="#F59E0B" />
+          <path d="M2 26q14-10 28 0" stroke="#0F766E" strokeWidth="3" fill="none" strokeLinecap="round" />
+          <path d="M11 20v6" stroke="#0F766E" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+      ) : (
+        <img
+          src={logo128}
+          srcSet={`${logo128} 1x, ${logo256} 2x`}
+          alt="Logo RuangTerbuka"
+          width={config.imgSize}
+          height={config.imgSize}
+          decoding="async"
+          onError={() => setImgError(true)}
+          style={{
+            width: `${config.imgSize}px`,
+            height: `${config.imgSize}px`,
+            objectFit: 'contain',
+            borderRadius: 'var(--radius-xs)',
+            flexShrink: 0,
+          }}
+        />
+      )}
       <div
         style={{
           display: 'flex',
