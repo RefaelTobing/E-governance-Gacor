@@ -18,7 +18,6 @@ import ModalSimulasiLapor from '../components/ModalSimulasiLapor';
 export const HomePage = () => {
   const location = useLocation();
   const rootRef = useRef(null);
-  const ringRef = useRef(null);
   const [scrollScale, setScrollScale] = useState(0);
   const [detailSpace, setDetailSpace] = useState(null);
   const [focusedMapSpace, setFocusedMapSpace] = useState(null);
@@ -117,37 +116,6 @@ export const HomePage = () => {
 
     if (reduce || !fine) return undefined;
 
-    let tx = -100;
-    let ty = -100;
-    let rx = -100;
-    let ry = -100;
-    let rafId = null;
-
-    const onPointerMove = (e) => {
-      tx = e.clientX;
-      ty = e.clientY;
-      const ring = ringRef.current;
-      if (ring) {
-        ring.style.opacity = '0.7';
-        const isTarget = !!e.target.closest(
-          'a,button,.lp-card,.lp-chip,.lp-pin,.lp-mini-pill,select,input'
-        );
-        ring.classList.toggle('big', isTarget);
-      }
-    };
-
-    const loop = () => {
-      rx += (tx - rx) * 0.18;
-      ry += (ty - ry) * 0.18;
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate(${rx.toFixed(1)}px, ${ry.toFixed(1)}px)`;
-      }
-      rafId = requestAnimationFrame(loop);
-    };
-
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    rafId = requestAnimationFrame(loop);
-
     // 3D Tilt pada .lp-card
     const cards = Array.from(root.querySelectorAll('.lp-card'));
     const cardCleanups = cards.map((card) => {
@@ -190,8 +158,6 @@ export const HomePage = () => {
     });
 
     return () => {
-      window.removeEventListener('pointermove', onPointerMove);
-      if (rafId) cancelAnimationFrame(rafId);
       cardCleanups.forEach((fn) => fn());
       btnCleanups.forEach((fn) => fn());
     };
@@ -247,8 +213,6 @@ export const HomePage = () => {
       />
 
       {/* Cursor Ring Follower */}
-      <div ref={ringRef} className="lp-ring" aria-hidden="true" />
-
       {/* Seksi 1: Hero SVG Parallax Interaktif */}
       <HeroSection />
 

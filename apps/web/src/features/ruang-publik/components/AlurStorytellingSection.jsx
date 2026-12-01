@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Search, Camera, Check, ShieldCheck, Clock } from 'lucide-react';
 
 const STEPS = [
   {
@@ -90,8 +91,11 @@ export const AlurStorytellingSection = () => {
           <div className="lp-sr" aria-live="polite">
             <div className={`lp-scene ${activeStep === 0 ? 'on' : ''}`}>
               <div className="lp-mock">
-                🔎 Taman Bogor Lama
-                <div className="lp-mock-r"><span>Taman Bogor Lama</span><small>0,4 km</small></div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                  <Search size={16} color="#0F766E" />
+                  <span>Taman Suropati</span>
+                </div>
+                <div className="lp-mock-r"><span>Taman Suropati</span><small>0,4 km</small></div>
                 <div className="lp-mock-r"><span>RPTRA Kalijodo</span><small>1,2 km</small></div>
                 <div className="lp-mock-r"><span>Buperta Cibubur</span><small>2,8 km</small></div>
               </div>
@@ -99,7 +103,7 @@ export const AlurStorytellingSection = () => {
 
             <div className={`lp-scene ${activeStep === 1 ? 'on' : ''}`}>
               <div className="lp-mock">
-                Fasilitas
+                <div style={{ marginBottom: '6px' }}>Fasilitas</div>
                 <div className="lp-mock-r"><span>Pohon peneduh</span><span className="lp-badge ok">Baik</span></div>
                 <div className="lp-mock-r"><span>Toilet difabel</span><span className="lp-badge warn">Perlu Perhatian</span></div>
                 <div className="lp-mock-r"><span>Bangku taman</span><span className="lp-badge bad">Rusak</span></div>
@@ -108,19 +112,40 @@ export const AlurStorytellingSection = () => {
 
             <div className={`lp-scene ${activeStep === 2 ? 'on' : ''}`}>
               <div className="lp-mock">
-                Laporan baru
-                <div className="lp-mock-ph">📷</div>
-                <div className="lp-mock-r"><span>Lokasi foto cocok</span><span className="lp-badge ok">≤ 100 m</span></div>
-                <div className="lp-mock-r"><span>Identitas</span><small>Anonim</small></div>
+                <div style={{ marginBottom: '6px' }}>Laporan baru</div>
+                <div className="lp-mock-ph">
+                  <Camera size={34} color="#FFFFFF" />
+                </div>
+                <div className="lp-mock-r">
+                  <span>Lokasi foto cocok</span>
+                  <span className="lp-badge ok">≤ 100 m</span>
+                </div>
+                <div className="lp-mock-r">
+                  <span>Identitas</span>
+                  <small style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                    <ShieldCheck size={14} color="#0F766E" /> Anonim
+                  </small>
+                </div>
               </div>
             </div>
 
             <div className={`lp-scene ${activeStep === 3 ? 'on' : ''}`}>
               <div className="lp-mock">
-                Status laporan
-                <div className="lp-mock-r"><span>Dilaporkan</span><span className="lp-badge ok">✓</span></div>
-                <div className="lp-mock-r"><span>Dalam penanganan</span><span className="lp-badge ok">✓</span></div>
-                <div className="lp-mock-r"><span>Selesai</span><span className="lp-badge warn">Hari ini</span></div>
+                <div style={{ marginBottom: '6px' }}>Status laporan</div>
+                <div className="lp-mock-r">
+                  <span>Dilaporkan</span>
+                  <span className="lp-badge ok"><Check size={12} /></span>
+                </div>
+                <div className="lp-mock-r">
+                  <span>Dalam penanganan</span>
+                  <span className="lp-badge ok"><Check size={12} /></span>
+                </div>
+                <div className="lp-mock-r">
+                  <span>Selesai</span>
+                  <span className="lp-badge warn">
+                    <Clock size={12} /> Hari ini
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -131,4 +156,3 @@ export const AlurStorytellingSection = () => {
 };
 
 export default AlurStorytellingSection;
-

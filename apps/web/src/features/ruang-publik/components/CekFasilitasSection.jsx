@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Gamepad2, Lightbulb, Droplets, Armchair } from 'lucide-react';
 
 const STATUS_CYCLE = [
   { key: 'ok', label: 'Baik' },
@@ -7,10 +8,10 @@ const STATUS_CYCLE = [
 ];
 
 const INITIAL_CARDS = [
-  { id: 'play', icon: '🛝', title: 'Arena bermain', desc: 'Ayunan, perosotan, dan permainan anak.', statusIdx: 0 },
-  { id: 'light', icon: '💡', title: 'Penerangan jalan', desc: 'Lampu taman dan jalur pejalan kaki.', statusIdx: 1 },
-  { id: 'toilet', icon: '🚻', title: 'Sanitasi dan toilet', desc: 'Kebersihan dan ketersediaan air.', statusIdx: 0 },
-  { id: 'bench', icon: '🪑', title: 'Bangku taman', desc: 'Kenyamanan area duduk dan istirahat.', statusIdx: 2 },
+  { id: 'play', Icon: Gamepad2, title: 'Arena bermain', desc: 'Ayunan, perosotan, dan permainan anak.', statusIdx: 0 },
+  { id: 'light', Icon: Lightbulb, title: 'Penerangan jalan', desc: 'Lampu taman dan jalur pejalan kaki.', statusIdx: 1 },
+  { id: 'toilet', Icon: Droplets, title: 'Sanitasi dan toilet', desc: 'Kebersihan dan ketersediaan air.', statusIdx: 0 },
+  { id: 'bench', Icon: Armchair, title: 'Bangku taman', desc: 'Kenyamanan area duduk dan istirahat.', statusIdx: 2 },
 ];
 
 export const CekFasilitasSection = () => {
@@ -37,6 +38,7 @@ export const CekFasilitasSection = () => {
         <div className="lp-cards lp-c4">
           {cards.map((c) => {
             const st = STATUS_CYCLE[c.statusIdx];
+            const IconComp = c.Icon;
             return (
               <div
                 key={c.id}
@@ -52,7 +54,9 @@ export const CekFasilitasSection = () => {
                 }}
                 style={{ cursor: 'pointer', userSelect: 'none' }}
               >
-                <div className="lp-ico" aria-hidden="true">{c.icon}</div>
+                <div className="lp-ico" aria-hidden="true">
+                  <IconComp size={22} color="#0F766E" />
+                </div>
                 <h3>{c.title}</h3>
                 <p>{c.desc}</p>
                 <span className={`lp-badge ${st.key}`} style={{ marginTop: '14px' }}>
@@ -68,4 +72,3 @@ export const CekFasilitasSection = () => {
 };
 
 export default CekFasilitasSection;
-

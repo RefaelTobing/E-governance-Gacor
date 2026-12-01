@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Target, AlertTriangle, Camera, CheckCircle2, Clock, Loader } from 'lucide-react';
 import { Modal, Button } from '../../../components';
 import { DEMO_SPACES } from './RuangPilihanSection';
 import { burstParticles } from '../utils/landingEffects';
@@ -27,7 +28,7 @@ export const ModalSimulasiLapor = ({ isOpen, initialSpace, onClose, onToast }) =
     setExifState('scanning');
     setTimeout(() => {
       setExifState('done');
-      onToast?.('Metadata GPS foto terverifikasi valid!', '📸');
+      onToast?.('Metadata GPS foto terverifikasi valid!');
     }, 450);
   };
 
@@ -44,7 +45,13 @@ export const ModalSimulasiLapor = ({ isOpen, initialSpace, onClose, onToast }) =
       <div ref={boxRef} style={{ position: 'relative' }}>
         {submitted ? (
           <div style={{ textAlign: 'center', padding: '12px 0' }}>
-            <div style={{ fontSize: '44px' }}>{isWithinRadius ? '✅' : '🕓'}</div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '10px' }}>
+              {isWithinRadius ? (
+                <CheckCircle2 size={44} color="#10B981" />
+              ) : (
+                <Clock size={44} color="#F59E0B" />
+              )}
+            </div>
             <h3 style={{ margin: '8px 0', color: 'var(--lp-text)' }}>
               {isWithinRadius ? 'Terverifikasi' : 'Menunggu Verifikasi'}
             </h3>
@@ -124,7 +131,7 @@ export const ModalSimulasiLapor = ({ isOpen, initialSpace, onClose, onToast }) =
             </label>
 
             <div className={`lp-radar-box ${isWithinRadius ? 'valid' : 'invalid'}`}>
-              <span style={{ fontSize: '18px' }}>{isWithinRadius ? '🎯' : '⚠️'}</span>
+              {isWithinRadius ? <Target size={20} /> : <AlertTriangle size={20} />}
               <div>
                 <div>
                   {isWithinRadius
@@ -140,7 +147,9 @@ export const ModalSimulasiLapor = ({ isOpen, initialSpace, onClose, onToast }) =
             </div>
 
             <button type="button" className="lp-dropzone" onClick={handleScanExif}>
-              <span style={{ fontSize: '20px', display: 'block', marginBottom: '4px' }}>📸</span>
+              <span style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }}>
+                <Camera size={22} color="#0F766E" />
+              </span>
               <b>Klik untuk simulasi unggah foto bukti</b>
               <div style={{ fontSize: '11px', marginTop: '2px', opacity: 0.85 }}>
                 Simulasi auto-ekstrak metadata GPS EXIF kamera
@@ -158,12 +167,16 @@ export const ModalSimulasiLapor = ({ isOpen, initialSpace, onClose, onToast }) =
                 }}
               >
                 {exifState === 'scanning' ? (
-                  <i>⏳ Memindai metadata EXIF & koordinat GPS foto...</i>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <Loader size={14} /> Memindai metadata EXIF & koordinat GPS foto...
+                  </span>
                 ) : (
                   <>
-                    <b>✅ Metadata EXIF GPS Valid</b>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, color: '#047857' }}>
+                      <CheckCircle2 size={14} /> Metadata EXIF GPS Valid
+                    </div>
                     <div style={{ color: 'var(--lp-muted)', fontSize: '11px', marginTop: '2px' }}>
-                      Kamera: Ponsel Cerdas • Koordinat: -6.1984, 106.8326 • Selisih Jarak: 14 m • Anti-Fake GPS: PASS
+                      Kamera: Ponsel Cerdas · Koordinat: -6.1984, 106.8326 · Selisih Jarak: 14 m · Anti-Fake GPS: PASS
                     </div>
                   </>
                 )}
@@ -181,4 +194,3 @@ export const ModalSimulasiLapor = ({ isOpen, initialSpace, onClose, onToast }) =
 };
 
 export default ModalSimulasiLapor;
-

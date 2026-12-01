@@ -1,11 +1,12 @@
 import React, { useEffect, useRef } from 'react';
+import { Database, Ruler, ShieldCheck, CheckCircle2, Map } from 'lucide-react';
 
 const MARQUEE_ITEMS = [
-  'Data resmi Satu Data Jakarta',
-  'Validasi lokasi 100 meter',
-  'Laporan bisa anonim',
-  'Status transparan',
-  'Peta interaktif',
+  { text: 'Data resmi Satu Data Jakarta', Icon: Database },
+  { text: 'Validasi lokasi 100 meter', Icon: Ruler },
+  { text: 'Laporan bisa anonim', Icon: ShieldCheck },
+  { text: 'Status transparan', Icon: CheckCircle2 },
+  { text: 'Peta interaktif', Icon: Map },
 ];
 
 export const MarqueeSection = ({ onOpenSimulasi, onToast }) => {
@@ -61,16 +62,16 @@ export const MarqueeSection = ({ onOpenSimulasi, onToast }) => {
   const handlePillClick = (text) => {
     if (text.includes('100 meter')) {
       onOpenSimulasi?.();
-      onToast?.('Membuka simulasi radius validasi 100 meter!', '📏');
+      onToast?.('Membuka simulasi radius validasi 100 meter');
     } else if (text.includes('anonim')) {
       onOpenSimulasi?.();
-      onToast?.('Pelaporan warga mendukung mode anonim', '🛡️');
+      onToast?.('Pelaporan warga mendukung mode anonim');
     } else if (text.includes('Peta')) {
       const petaEl = document.getElementById('peta');
       if (petaEl) petaEl.scrollIntoView({ behavior: 'smooth' });
-      onToast?.('Menavigasi ke peta ruang publik!', '🗺️');
+      onToast?.('Menavigasi ke peta ruang publik');
     } else {
-      onToast?.(`Informasi platform: ${text}`, '✨');
+      onToast?.(`Informasi platform: ${text}`);
     }
   };
 
@@ -82,14 +83,15 @@ export const MarqueeSection = ({ onOpenSimulasi, onToast }) => {
         onMouseEnter={() => animRef.current?.pause()}
         onMouseLeave={() => animRef.current?.play()}
       >
-        {repeated.map((text, idx) => (
+        {repeated.map(({ text, Icon }, idx) => (
           <button
             key={`${text}-${idx}`}
             type="button"
             className="lp-stk"
             onClick={() => handlePillClick(text)}
           >
-            {text}
+            <Icon size={15} color="#0F766E" />
+            <span>{text}</span>
           </button>
         ))}
       </div>
@@ -98,4 +100,3 @@ export const MarqueeSection = ({ onOpenSimulasi, onToast }) => {
 };
 
 export default MarqueeSection;
-

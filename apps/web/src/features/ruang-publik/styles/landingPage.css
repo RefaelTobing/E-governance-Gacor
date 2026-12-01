@@ -398,10 +398,10 @@
    Seksi 3: Marquee Ticker (Web Animations API)
    ========================================================================== */
 .lp-mq {
-  background: #F59E0B;
+  background: var(--lp-surface);
   overflow: hidden;
   padding: 14px 0;
-  border-block: 2px solid #0F766E;
+  border-block: 1px solid var(--lp-border);
 }
 
 .lp-mq-track {
@@ -411,32 +411,33 @@
 }
 
 .lp-stk {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   white-space: nowrap;
-  margin-right: 16px;
-  background: var(--lp-surface);
+  margin-right: 12px;
+  background: var(--lp-bg);
   color: var(--lp-text);
-  border: 2px solid #0F766E;
+  border: 1px solid var(--lp-border);
   border-radius: 9999px;
-  padding: 8px 20px;
-  font-weight: 700;
-  font-size: 14px;
+  padding: 8px 16px;
+  font-weight: 600;
+  font-size: 13px;
   cursor: pointer;
   user-select: none;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s, border-color 0.2s, background-color 0.2s, color 0.2s;
   font-family: inherit;
 }
 
-.lp-stk:nth-child(even) {
-  background: var(--lp-mint);
-}
-
 .lp-stk:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+  transform: translateY(-1px);
+  border-color: var(--lp-teal);
+  background: var(--lp-mint);
+  color: var(--lp-teal);
 }
 
 .lp-stk:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 /* ==========================================================================

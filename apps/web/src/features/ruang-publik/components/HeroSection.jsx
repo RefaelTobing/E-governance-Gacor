@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Sun, Sunset, Moon, Sprout } from 'lucide-react';
 import { SearchInput, CategoryChip } from '../../../components';
 import { burstParticles } from '../utils/landingEffects';
 
@@ -29,7 +30,6 @@ export const HeroSection = () => {
   const [trees, setTrees] = useState([]);
   const [treeCount, setTreeCount] = useState(0);
 
-  // Bintang tetap deterministik agar tidak berubah saat re-render
   const stars = useMemo(
     () =>
       Array.from({ length: 22 }, (_, i) => ({
@@ -96,7 +96,7 @@ export const HeroSection = () => {
   }, []);
 
   const handleHeroClick = (e) => {
-    if (e.target.closest('a,button,input,.lp-chip,.lp-float,.lp-tod,.chip')) return;
+    if (e.target.closest('a,button,input,.lp-chip,.lp-tod,.chip')) return;
     const heroEl = heroRef.current;
     if (!heroEl) return;
     const rect = heroEl.getBoundingClientRect();
@@ -226,40 +226,6 @@ export const HeroSection = () => {
         </g>
       </svg>
 
-      {/* Floating Status Badges */}
-      <div
-        ref={(el) => { layerRefs.current[4] = el; }}
-        className="lp-float"
-        data-p="0.15"
-        style={{ left: '6%', top: '32%' }}
-      >
-        Taman Bogor Lama
-        <small>Jakarta Pusat</small>
-        <span className="lp-badge ok">Baik</span>
-      </div>
-
-      <div
-        ref={(el) => { layerRefs.current[5] = el; }}
-        className="lp-float"
-        data-p="0.3"
-        style={{ right: '6%', top: '28%', animationDelay: '-2s' }}
-      >
-        Toilet Difabel
-        <small>Kondisi: cukup bersih</small>
-        <span className="lp-badge warn">Perlu Perhatian</span>
-      </div>
-
-      <div
-        ref={(el) => { layerRefs.current[6] = el; }}
-        className="lp-float"
-        data-p="0.1"
-        style={{ right: '11%', top: '58%', animationDelay: '-3.5s' }}
-      >
-        Lampu Taman
-        <small>Laporan baru</small>
-        <span className="lp-badge bad">Rusak</span>
-      </div>
-
       {/* Pohon yang ditanam user */}
       {trees.map((t) => (
         <div key={t.id} className="lp-spr" style={{ left: `${t.x}px`, top: `${t.y}px` }} aria-hidden="true">
@@ -273,7 +239,7 @@ export const HeroSection = () => {
       <div
         ref={(el) => {
           contentRef.current = el;
-          layerRefs.current[7] = el;
+          layerRefs.current[4] = el;
         }}
         className="lp-hero-in"
         data-p="0.2"
@@ -320,28 +286,46 @@ export const HeroSection = () => {
           ))}
         </div>
 
-        <p className="lp-hint">
+        <p className="lp-hint" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+          <Sprout size={15} color="#0F766E" />
           {treeCount > 0
-            ? `🌱 ${treeCount} pohon ditanam. Terus klik!`
-            : 'Klik di mana saja di area langit/taman untuk menanam pohon 🌱'}
+            ? `${treeCount} pohon ditanam. Terus klik!`
+            : 'Klik di mana saja di area langit/taman untuk menanam pohon'}
         </p>
 
-        <div className="lp-tod" role="group" aria-label="Pilih suasana waktu">
-          <button type="button" className={tod === 'siang' ? 'on' : ''} onClick={() => setTod('siang')}>
-            ☀️ Siang
-          </button>
-          <button type="button" className={tod === 'sore' ? 'on' : ''} onClick={() => setTod('sore')}>
-            🌇 Sore
-          </button>
-          <button type="button" className={tod === 'malam' ? 'on' : ''} onClick={() => setTod('malam')}>
-            🌙 Malam
-          </button>
+        <div>
+          <div className="lp-tod" role="group" aria-label="Pilih suasana waktu">
+            <button
+              type="button"
+              className={tod === 'siang' ? 'on' : ''}
+              onClick={() => setTod('siang')}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <Sun size={14} /> Siang
+            </button>
+            <button
+              type="button"
+              className={tod === 'sore' ? 'on' : ''}
+              onClick={() => setTod('sore')}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <Sunset size={14} /> Sore
+            </button>
+            <button
+              type="button"
+              className={tod === 'malam' ? 'on' : ''}
+              onClick={() => setTod('malam')}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <Moon size={14} /> Malam
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Layer 5: Foreground */}
       <svg
-        ref={(el) => { layerRefs.current[8] = el; }}
+        ref={(el) => { layerRefs.current[5] = el; }}
         className="lp-layer"
         data-p="-0.12"
         viewBox="0 0 1440 700"
@@ -358,4 +342,3 @@ export const HeroSection = () => {
 };
 
 export default HeroSection;
-

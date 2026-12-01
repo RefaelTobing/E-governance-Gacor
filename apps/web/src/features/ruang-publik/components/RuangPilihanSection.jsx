@@ -121,20 +121,40 @@ export const DEMO_SPACES = [
 const STATUS_LABEL = { ok: 'Baik', warn: 'Perlu Perhatian', bad: 'Rusak' };
 const FILTER_TABS = ['Semua Kategori', 'Taman Kota', 'RPTRA', 'Taman Lingkungan'];
 
+export const getKategoriLabel = (space) => {
+  if (!space) return 'Taman Kota';
+  if (typeof space.kategori === 'object' && space.kategori !== null) {
+    return space.kategori.label || space.kategori_id || 'Taman Kota';
+  }
+  return space.kategori || space.kategori_id || 'Taman Kota';
+};
+
+export const normalizeStatusKey = (s) => {
+  if (!s) return 'ok';
+  const v = String(s).toLowerCase();
+  if (v === 'ok' || v === 'baik') return 'ok';
+  if (v === 'warn' || v === 'perlu_perhatian' || v === 'perhatian' || v === 'perlu perhatian') return 'warn';
+  if (v === 'bad' || v === 'rusak') return 'bad';
+  return 'ok';
+};
+
 const computeScore = (space) => {
   if (space.stats) {
     const { baik = 0, perluPerhatian = 0, rusak = 0 } = space.stats;
     const total = baik + perluPerhatian + rusak;
     if (total > 0) return Math.round(((baik + perluPerhatian * 0.5) / total) * 100);
   }
-  const list = space.fasilitas || [];
+  const list = Array.isArray(space.fasilitas) ? space.fasilitas : [];
   if (!list.length) return 85;
-  const sum = list.reduce((acc, f) => acc + (f.status === 'ok' ? 1 : f.status === 'warn' ? 0.5 : 0), 0);
+  const sum = list.reduce((acc, f) => {
+    const k = normalizeStatusKey(f.status || f.kondisi);
+    return acc + (k === 'ok' ? 1 : k === 'warn' ? 0.5 : 0);
+  }, 0);
   return Math.round((sum / list.length) * 100);
 };
 
 const getStatusKey = (space) => {
-  if (space.status) return space.status;
+  if (space.status) return normalizeStatusKey(space.status);
   const sc = computeScore(space);
   return sc >= 80 ? 'ok' : sc >= 50 ? 'warn' : 'bad';
 };
@@ -293,15 +313,15 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
         const rect = cardEl.getBoundingClientRect();
         burstParticles(cardEl, e.clientX - rect.left, e.clientY - rect.top, 12);
       }
-      onToast?.(`${space.nama} disimpan ke daftar favorit!`, '❤️');
+      onToast?.(`${space.nama} disimpan ke daftar favorit`);
     } else {
-      onToast?.(`${space.nama} dihapus dari favorit`, '🤍');
+      onToast?.(`${space.nama} dihapus dari favorit`);
     }
   };
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
-    onToast?.(`Filter kategori: ${tab}`, '🏷️');
+    onToast?.(`Filter kategori: ${tab}`);
   };
 
   return (
@@ -362,7 +382,7 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
             <div className="lp-track" ref={trackRef}>
               {spaces.map((space, idx) => {
                 const key = space.id || space.nama;
-                const kategori = space.kategori || 'Taman Kota';
+                const kategori = getKategoriLabel(space);
                 const isMatch =
                   activeTab === 'Semua Kategori' ||
                   kategori.toLowerCase() === activeTab.toLowerCase();
@@ -371,11 +391,14 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
                 const scoreColor =
                   score >= 80 ? 'var(--lp-green)' : score >= 50 ? 'var(--lp-yellow)' : 'var(--lp-red)';
                 const isFav = !!favorites[key];
-                const facilities = space.fasilitas || [
-                  { nama: 'Penerangan', status: 'ok' },
-                  { nama: 'Toilet', status: 'warn' },
-                  { nama: 'Bangku', status: 'ok' },
-                ];
+                const facilities =
+                  Array.isArray(space.fasilitas) && space.fasilitas.length > 0
+                    ? space.fasilitas
+                    : [
+                        { nama: 'Penerangan', status: 'ok' },
+                        { nama: 'Toilet', status: 'warn' },
+                        { nama: 'Bangku', status: 'ok' },
+                      ];
 
                 return (
                   <article
@@ -398,7 +421,7 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
                         {STATUS_LABEL[statusKey]}
                       </span>
                       <b className="lp-img-idx" aria-hidden="true">
-                        0{idx + 1}
+                        {String(idx + 1).padStart(2, '0')}
                       </b>
                       <button
                         type="button"
@@ -421,12 +444,15 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
                       </p>
 
                       <div className="lp-fcs">
-                        {facilities.slice(0, 3).map((f) => (
-                          <span key={f.nama} className="lp-fc">
-                            <i className={f.status || 'ok'} />
-                            {f.nama}
-                          </span>
-                        ))}
+                        {facilities.slice(0, 3).map((f, fIdx) => {
+                          const fSt = normalizeStatusKey(f.status || f.kondisi);
+                          return (
+                            <span key={f.id || `${f.nama}-${fIdx}`} className="lp-fc">
+                              <i className={fSt} />
+                              {f.nama}
+                            </span>
+                          );
+                        })}
                       </div>
 
                       <div className="lp-sc">

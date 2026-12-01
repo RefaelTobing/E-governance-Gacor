@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import AkunSidebar from '../features/profil/components/AkunSidebar';
+import CursorRing from '../components/CursorRing';
 
 const JUDUL_PER_RUTE = {
   '/profil': 'Dashboard Akun',
@@ -21,6 +22,7 @@ export const AkunLayout = () => {
 
   return (
     <div className="akun-shell">
+      <CursorRing />
       <AkunSidebar isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
 
       <div className="akun-main">

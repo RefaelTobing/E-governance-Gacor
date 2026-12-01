@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import Button from '../components/Button';
 import Logo from '../components/Logo';
 import ProfileDropdown from '../components/ProfileDropdown';
+import CursorRing from '../components/CursorRing';
 
 export const PublicLayout = () => {
   const { user, role, logout } = useAuth();
@@ -22,6 +23,7 @@ export const PublicLayout = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      <CursorRing />
       {/* Navbar Header */}
       <header className="public-navbar">
         <div className="container navbar-container">

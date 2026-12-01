@@ -1,10 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { Navigation, MapPin, CheckCircle2, AlertTriangle, Route, Clock, Loader } from 'lucide-react';
 import { Button } from '../../../components';
-import { DEMO_SPACES } from './RuangPilihanSection';
+import { JAKARTA_CENTER } from '../../../config/constants';
+import { getPublicSpaces } from '../../../services/ruangPublikService';
+import { useRuteOsrm } from '../../../hooks/useRuteOsrm';
+import { DEMO_SPACES, getKategoriLabel, normalizeStatusKey } from './RuangPilihanSection';
 import { burstParticles } from '../utils/landingEffects';
 
 const MAP_CATEGORIES = ['Semua', 'Taman Kota', 'RPTRA', 'Taman Lingkungan'];
 const STATUS_LABEL = { ok: 'Baik', warn: 'Perlu Perhatian', bad: 'Rusak' };
+const STATUS_COLOR = { ok: '#10B981', warn: '#EAB308', bad: '#EF4444' };
 
 // Rumus Haversine menghitung jarak dua koordinat geografis dalam meter
 export const hitungJarakHaversine = (lat1, lon1, lat2, lon2) => {
@@ -18,72 +26,201 @@ export const hitungJarakHaversine = (lat1, lon1, lat2, lon2) => {
   return Math.round(2 * R * Math.asin(Math.sqrt(a)));
 };
 
+const createPinIcon = (color, selected = false) =>
+  L.divIcon({
+    className: '',
+    html: `<div style="
+      width:${selected ? 22 : 16}px;
+      height:${selected ? 22 : 16}px;
+      border-radius:50%;
+      background:${color};
+      border:3px solid #FFFFFF;
+      box-shadow:0 2px 8px rgba(15,23,42,0.35);
+    "></div>`,
+    iconSize: [selected ? 22 : 16, selected ? 22 : 16],
+    iconAnchor: [selected ? 11 : 8, selected ? 11 : 8],
+  });
+
+const USER_PIN_ICON = L.divIcon({
+  className: '',
+  html: `<div style="
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    background:#0284C7;
+    border:3px solid #FFFFFF;
+    box-shadow:0 0 0 6px rgba(2,132,199,0.28);
+  "></div>`,
+  iconSize: [18, 18],
+  iconAnchor: [9, 9],
+});
+
+const MapFocusController = ({ center, zoom }) => {
+  const map = useMap();
+  useEffect(() => {
+    if (center && Number.isFinite(center[0]) && Number.isFinite(center[1])) {
+      map.setView(center, zoom || map.getZoom(), { animate: true });
+    }
+  }, [center, zoom, map]);
+  return null;
+};
+
+const formatOsrmDistance = (meters) => {
+  if (!Number.isFinite(meters)) return '';
+  if (meters >= 1000) return `${(meters / 1000).toFixed(2)} km`;
+  return `${Math.round(meters)} m`;
+};
+
+const formatOsrmDuration = (seconds) => {
+  if (!Number.isFinite(seconds)) return '';
+  const mins = Math.max(1, Math.round(seconds / 60));
+  return `${mins} mnt`;
+};
+
 export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, onToast }) => {
-  const mapRef = useRef(null);
+  const mapBoxRef = useRef(null);
+  const [spaces, setSpaces] = useState(DEMO_SPACES);
   const [filterCat, setFilterCat] = useState('Semua');
-  const [selectedIdx, setSelectedIdx] = useState(null);
-  const [userSim, setUserSim] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const [userOrigin, setUserOrigin] = useState(null);
+  const [mapCenter, setMapCenter] = useState([JAKARTA_CENTER.lat, JAKARTA_CENTER.lng]);
+  const [mapZoom, setMapZoom] = useState(12);
+
+  useEffect(() => {
+    let mounted = true;
+    const loadMapSpaces = async () => {
+      try {
+        const res = await getPublicSpaces({ limit: 30 });
+        if (!mounted || !Array.isArray(res) || res.length === 0) return;
+        const normalized = res
+          .map((item) => {
+            const lat = Number.parseFloat(item.latitude ?? item.lat);
+            const lng = Number.parseFloat(item.longitude ?? item.lng);
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+            const stats = item.stats || {};
+            const total = (stats.baik || 0) + (stats.perluPerhatian || 0) + (stats.rusak || 0);
+            let status = 'ok';
+            if (stats.rusak > 0 && stats.rusak >= (stats.baik || 0)) status = 'bad';
+            else if (total > 0 && (stats.baik || 0) / total < 0.75) status = 'warn';
+
+            return {
+              ...item,
+              lat,
+              lng,
+              kategoriLabel: getKategoriLabel(item),
+              status: item.status ? normalizeStatusKey(item.status) : status,
+            };
+          })
+          .filter(Boolean);
+
+        if (normalized.length > 0) {
+          setSpaces(normalized);
+        }
+      } catch {
+        // Fallback ke DEMO_SPACES saat backend offline
+      }
+    };
+    loadMapSpaces();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const visibleSpaces = useMemo(() => {
+    return spaces.filter((p) => {
+      if (filterCat === 'Semua') return true;
+      const kat = p.kategoriLabel || getKategoriLabel(p);
+      return kat.toLowerCase() === filterCat.toLowerCase();
+    });
+  }, [spaces, filterCat]);
+
+  const selectedPlace = useMemo(
+    () => spaces.find((p) => (p.id || p.nama) === selectedId) || null,
+    [spaces, selectedId]
+  );
 
   useEffect(() => {
     if (!focusedSpace) return;
-    const idx = DEMO_SPACES.findIndex(
-      (p) => p.id === focusedSpace.id || p.nama.toLowerCase() === (focusedSpace.nama || '').toLowerCase()
+    const match = spaces.find(
+      (p) =>
+        (focusedSpace.id && p.id === focusedSpace.id) ||
+        p.nama.toLowerCase() === (focusedSpace.nama || '').toLowerCase()
     );
-    if (idx !== -1) {
+    if (match) {
       setFilterCat('Semua');
-      setSelectedIdx(idx);
-      if (mapRef.current) {
-        const pin = DEMO_SPACES[idx];
+      setSelectedId(match.id || match.nama);
+      setMapCenter([match.lat, match.lng]);
+      setMapZoom(15);
+      if (mapBoxRef.current) {
         burstParticles(
-          mapRef.current,
-          (mapRef.current.offsetWidth * pin.mapX) / 100,
-          (mapRef.current.offsetHeight * pin.mapY) / 100,
+          mapBoxRef.current,
+          mapBoxRef.current.offsetWidth / 2,
+          mapBoxRef.current.offsetHeight / 2,
           14
         );
       }
     }
-  }, [focusedSpace]);
+  }, [focusedSpace, spaces]);
 
-  const selectedPlace = selectedIdx !== null ? DEMO_SPACES[selectedIdx] : null;
+  const targetCoord = useMemo(() => {
+    if (!selectedPlace) return null;
+    return { lat: selectedPlace.lat, lng: selectedPlace.lng };
+  }, [selectedPlace]);
+
+  const {
+    rute,
+    jarakMeter,
+    durasiDetik,
+    isLoading: osrmLoading,
+    galat: osrmError,
+  } = useRuteOsrm(userOrigin, targetCoord);
+
+  const haversineDist = useMemo(() => {
+    if (!userOrigin || !selectedPlace) return null;
+    return hitungJarakHaversine(userOrigin.lat, userOrigin.lng, selectedPlace.lat, selectedPlace.lng);
+  }, [userOrigin, selectedPlace]);
 
   const handleSimulateLocation = () => {
-    // Titik simulasi warga ~50 meter dari Taman Menteng
-    const simLat = -6.1968;
-    const simLng = 106.8297;
-    let bestIdx = 0;
-    let minDist = Infinity;
+    const pool = visibleSpaces.length > 0 ? visibleSpaces : spaces;
+    if (pool.length === 0) return;
 
-    DEMO_SPACES.forEach((p, idx) => {
-      const dist = hitungJarakHaversine(simLat, simLng, p.lat, p.lng);
-      if (dist < minDist) {
-        minDist = dist;
-        bestIdx = idx;
+    // Tempatkan titik simulasi ~50m di selatan taman pertama / Taman Menteng
+    const anchor = pool.find((p) => p.nama.toLowerCase().includes('menteng')) || pool[0];
+    const simOrigin = { lat: anchor.lat - 0.00045, lng: anchor.lng + 0.00015 };
+
+    let nearest = pool[0];
+    let minDist = Infinity;
+    pool.forEach((p) => {
+      const d = hitungJarakHaversine(simOrigin.lat, simOrigin.lng, p.lat, p.lng);
+      if (d < minDist) {
+        minDist = d;
+        nearest = p;
       }
     });
 
-    setFilterCat('Semua');
-    setSelectedIdx(bestIdx);
-    setUserSim({ x: 52, y: 58, dist: minDist, place: DEMO_SPACES[bestIdx] });
-    if (mapRef.current) {
+    setUserOrigin(simOrigin);
+    setSelectedId(nearest.id || nearest.nama);
+    setMapCenter([nearest.lat, nearest.lng]);
+    setMapZoom(16);
+
+    if (mapBoxRef.current) {
       burstParticles(
-        mapRef.current,
-        mapRef.current.offsetWidth * 0.52,
-        mapRef.current.offsetHeight * 0.58,
-        18
+        mapBoxRef.current,
+        mapBoxRef.current.offsetWidth / 2,
+        mapBoxRef.current.offsetHeight / 2,
+        16
       );
     }
-    onToast?.(
-      `Lokasimu terdeteksi ${minDist} m dari ${DEMO_SPACES[bestIdx].nama} (${minDist <= 100 ? 'Lolos GPS ≤100m' : 'Di luar 100m'})`,
-      '📍'
-    );
+
+    onToast?.(`Lokasimu terdeteksi ${minDist} m dari ${nearest.nama}`);
   };
 
   return (
     <section className="lp-pad" id="peta">
       <div className="lp-wrap">
-        <h2 className="lp-h2">Jelajahi peta ruang publik</h2>
-        <p className="lp-lead">
-          Pilih kategori, lalu klik penanda untuk melihat kondisi fasilitas atau simulasikan deteksi jarak Haversine.
+        <h2 className="lp-h2 lp-rv">Jelajahi peta ruang publik</h2>
+        <p className="lp-lead lp-rv">
+          Peta interaktif OpenStreetMap dengan rute OSRM dan validasi jarak Haversine.
         </p>
 
         <div className="lp-filters" style={{ justifyContent: 'space-between' }}>
@@ -95,68 +232,79 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
                 className={`lp-chip ${filterCat === cat ? 'on' : ''}`}
                 onClick={() => {
                   setFilterCat(cat);
-                  setSelectedIdx(null);
-                  setUserSim(null);
+                  setSelectedId(null);
                 }}
               >
                 {cat}
               </button>
             ))}
           </div>
-          <Button size="sm" variant="primary" onClick={handleSimulateLocation}>
-            📍 Simulasikan Lokasi Saya
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={handleSimulateLocation}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+          >
+            <Navigation size={14} /> Simulasikan Lokasi Saya
           </Button>
         </div>
 
         <div className="lp-mapwrap">
-          <div ref={mapRef} className="lp-map" role="region" aria-label="Peta simulasi ruang publik DKI Jakarta">
-            <svg viewBox="0 0 600 400" aria-hidden="true">
-              <g fill="#10B981" opacity="0.22">
-                <circle cx="290" cy="170" r="44" />
-                <circle cx="120" cy="110" r="34" />
-                <circle cx="500" cy="280" r="50" />
-                <circle cx="200" cy="310" r="30" />
-              </g>
-              <path
-                d="M0 300C120 280 200 335 320 305S520 250 600 285"
-                stroke="#0284C7"
-                strokeOpacity="0.35"
-                strokeWidth="14"
-                fill="none"
+          <div
+            ref={mapBoxRef}
+            className="lp-map"
+            style={{ minHeight: '380px' }}
+            role="region"
+            aria-label="Peta interaktif ruang publik DKI Jakarta"
+          >
+            <MapContainer
+              center={mapCenter}
+              zoom={mapZoom}
+              scrollWheelZoom={false}
+              style={{ width: '100%', height: '100%', zIndex: 1 }}
+            >
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
-              <g stroke="var(--lp-surface)" strokeWidth="5" opacity="0.85" fill="none">
-                <path d="M0 140H600M0 220H600M150 0V400M300 0V400M450 0V400M0 40L600 360" />
-              </g>
-              <g fill="var(--lp-muted)" fontSize="12" fontWeight="600" opacity="0.8">
-                <text x="30" y="30">Jakarta Utara</text>
-                <text x="270" y="128">Jakarta Pusat</text>
-                <text x="470" y="200">Jakarta Timur</text>
-                <text x="60" y="380">Jakarta Selatan</text>
-              </g>
-            </svg>
+              <MapFocusController center={mapCenter} zoom={mapZoom} />
 
-            {DEMO_SPACES.map((p, idx) => {
-              const visible = filterCat === 'Semua' || p.kategori === filterCat;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={`lp-pin ${p.status} ${selectedIdx === idx ? 'sel' : ''} ${visible ? '' : 'off'}`}
-                  style={{ left: `${p.mapX}%`, top: `${p.mapY}%` }}
-                  aria-label={`${p.nama}, ${STATUS_LABEL[p.status]}`}
-                  onClick={() => setSelectedIdx(idx)}
-                />
-              );
-            })}
+              {visibleSpaces.map((p) => {
+                const key = p.id || p.nama;
+                const isSelected = key === selectedId;
+                const statusKey = p.status || 'ok';
+                return (
+                  <Marker
+                    key={key}
+                    position={[p.lat, p.lng]}
+                    icon={createPinIcon(STATUS_COLOR[statusKey] || '#10B981', isSelected)}
+                    eventHandlers={{
+                      click: () => {
+                        setSelectedId(key);
+                        setMapCenter([p.lat, p.lng]);
+                      },
+                    }}
+                  >
+                    <Popup>
+                      <strong>{p.nama}</strong>
+                      <div style={{ fontSize: '12px', marginTop: '2px' }}>
+                        {p.kategoriLabel || getKategoriLabel(p)} · {STATUS_LABEL[statusKey] || 'Baik'}
+                      </div>
+                    </Popup>
+                  </Marker>
+                );
+              })}
 
-            {userSim && (
-              <div
-                className="lp-pin-user"
-                style={{ left: `${userSim.x}%`, top: `${userSim.y}%` }}
-                title="Lokasi Saya"
-                aria-label="Pin lokasi saya"
-              />
-            )}
+              {userOrigin && (
+                <Marker position={[userOrigin.lat, userOrigin.lng]} icon={USER_PIN_ICON}>
+                  <Popup>Lokasi Anda</Popup>
+                </Marker>
+              )}
+
+              {rute && rute.length > 1 && (
+                <Polyline positions={rute} pathOptions={{ color: '#0F766E', weight: 4, opacity: 0.85 }} />
+              )}
+            </MapContainer>
           </div>
 
           <aside className="lp-info" aria-live="polite">
@@ -164,37 +312,80 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
               <>
                 <h3 style={{ margin: 0, color: 'var(--lp-text)' }}>Pilih satu penanda</h3>
                 <p className="lp-lead" style={{ margin: 0 }}>
-                  Hijau berarti baik, kuning perlu perhatian, merah rusak.
+                  Klik pin pada peta OpenStreetMap untuk melihat kondisi fasilitas atau hitung rute OSRM dari lokasi Anda.
                 </p>
               </>
             ) : (
               <>
-                <span className="lp-tag">{selectedPlace.kategori}</span>
+                <span className="lp-tag">{selectedPlace.kategoriLabel || getKategoriLabel(selectedPlace)}</span>
                 <h3 style={{ margin: 0, fontSize: '20px', color: 'var(--lp-text)' }}>{selectedPlace.nama}</h3>
-                <p className="lp-lead" style={{ margin: '0 0 6px' }}>{selectedPlace.wilayah}</p>
+                <p className="lp-lead" style={{ margin: '0 0 6px' }}>
+                  {selectedPlace.wilayah || selectedPlace.alamat || 'DKI Jakarta'}
+                </p>
 
-                {selectedPlace.fasilitas.map((f) => (
-                  <div key={f.nama} className="lp-mock-r" style={{ fontSize: '14px', fontWeight: 600 }}>
-                    <span>{f.nama}</span>
-                    <span className={`lp-badge ${f.status}`}>{STATUS_LABEL[f.status]}</span>
-                  </div>
-                ))}
+                {(Array.isArray(selectedPlace.fasilitas) && selectedPlace.fasilitas.length > 0
+                  ? selectedPlace.fasilitas.slice(0, 3)
+                  : [
+                      { nama: 'Penerangan', status: 'ok' },
+                      { nama: 'Toilet', status: 'warn' },
+                      { nama: 'Bangku', status: 'ok' },
+                    ]
+                ).map((f, idx) => {
+                  const fSt = normalizeStatusKey(f.status || f.kondisi);
+                  return (
+                    <div key={f.id || `${f.nama}-${idx}`} className="lp-mock-r" style={{ fontSize: '14px', fontWeight: 600 }}>
+                      <span>{f.nama}</span>
+                      <span className={`lp-badge ${fSt}`}>{STATUS_LABEL[fSt]}</span>
+                    </div>
+                  );
+                })}
 
-                {userSim && userSim.place.id === selectedPlace.id && (
+                {userOrigin && haversineDist !== null && (
                   <div className="lp-prox-banner">
-                    <b>📍 Lokasi Kamu Terdeteksi!</b>
-                    <span>
-                      Jarak Haversine ke <b>{selectedPlace.nama}</b>: <b>{userSim.dist} meter</b>
-                    </span>
-                    <span style={{ color: userSim.dist <= 100 ? '#047857' : '#92400E', fontWeight: 700 }}>
-                      {userSim.dist <= 100
-                        ? '✅ Memenuhi batas Haversine GPS (≤100m)'
-                        : '⚠️ Melebihi 100m (Antrean verifikasi petugas)'}
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}>
+                      <MapPin size={14} color="#0284C7" />
+                      <span>Jarak Haversine: {haversineDist} meter</span>
+                    </div>
+
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        color: haversineDist <= 100 ? '#047857' : '#92400E',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {haversineDist <= 100 ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
+                      <span>
+                        {haversineDist <= 100
+                          ? 'Memenuhi batas Haversine GPS (≤100m)'
+                          : 'Melebihi 100m (Antrean verifikasi petugas)'}
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--lp-muted)' }}>
+                      {osrmLoading ? (
+                        <>
+                          <Loader size={13} /> Menghitung rute OSRM...
+                        </>
+                      ) : rute ? (
+                        <>
+                          <Route size={13} color="#0F766E" />
+                          <span>Rute OSRM: {formatOsrmDistance(jarakMeter)}</span>
+                          <span>·</span>
+                          <Clock size={13} color="#0F766E" />
+                          <span>{formatOsrmDuration(durasiDetik)}</span>
+                        </>
+                      ) : osrmError ? (
+                        <span>Rute OSRM tidak tersedia saat ini</span>
+                      ) : null}
+                    </div>
+
                     <Button
                       size="sm"
                       variant="primary"
-                      style={{ marginTop: '6px', alignSelf: 'flex-start' }}
+                      style={{ marginTop: '4px', alignSelf: 'flex-start' }}
                       onClick={() => onOpenLapor?.(selectedPlace)}
                     >
                       Laporkan Masalah di Sini
@@ -220,4 +411,3 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
 };
 
 export default PetaSimulasiSection;
-

@@ -81,6 +81,30 @@
   --transition-normal: 250ms ease-in-out;
 }
 
+/* Cursor Ring Follower (halaman publik & akun warga) */
+.lp-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 2px solid var(--color-primary, #0F766E);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  transition: width 0.2s, height 0.2s, margin 0.2s, background 0.2s, border-color 0.2s, opacity 0.2s;
+}
+
+.lp-ring.big {
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  background: rgba(15, 118, 110, 0.14);
+  border-color: var(--color-primary, #0F766E);
+}
+
 /* ==========================================================================
    Dark Mode Token Override (lolos R-34 & WCAG AA)
    ========================================================================== */

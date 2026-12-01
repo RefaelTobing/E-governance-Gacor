@@ -1,4 +1,16 @@
 import React, { useState } from 'react';
+import {
+  MapPin,
+  Search,
+  CheckCircle2,
+  Zap,
+  FlaskConical,
+  Lightbulb,
+  Droplets,
+  Armchair,
+  Ruler,
+  AlertTriangle,
+} from 'lucide-react';
 import { DEMO_SPACES } from './RuangPilihanSection';
 
 const STATUS_LABEL = { ok: 'Baik', warn: 'Perhatian', bad: 'Rusak' };
@@ -18,14 +30,14 @@ export const FiturDemoSection = ({ onToast }) => {
     const found = DEMO_SPACES.find((s) => s.nama.toLowerCase().includes(keyword.toLowerCase()));
     if (found) {
       setSelectedDemoSpace(found);
-      onToast?.(`Lokasi ditemukan: ${found.nama}`, '📍');
+      onToast?.(`Lokasi ditemukan: ${found.nama}`);
     }
   };
 
   const toggleFacility = (name) => {
     setFacState((prev) => {
       const next = STATUS_NEXT[prev[name]];
-      onToast?.(`Kondisi ${name} diganti jadi ${STATUS_LABEL[next]}`, '🧪');
+      onToast?.(`Kondisi ${name} diganti jadi ${STATUS_LABEL[next]}`);
       return { ...prev, [name]: next };
     });
   };
@@ -48,13 +60,18 @@ export const FiturDemoSection = ({ onToast }) => {
 
         <div className="lp-cards lp-big">
           <div className="lp-card lp-rv">
-            <div className="lp-ico" aria-hidden="true">📍</div>
+            <div className="lp-ico" aria-hidden="true">
+              <MapPin size={22} color="#FFFFFF" />
+            </div>
             <h3>Direktori ruang publik Jakarta</h3>
             <p>
               Informasi taman, RPTRA, dan lapangan dari data resmi Satu Data Jakarta, lengkap dengan peta interaktif dan pencarian radius.
             </p>
             <div className="lp-demo-box">
-              <div style={{ fontWeight: 700, marginBottom: '6px' }}>⚡ Coba pencarian cepat:</div>
+              <div style={{ fontWeight: 700, marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Zap size={14} color="#0F766E" />
+                <span>Coba pencarian cepat:</span>
+              </div>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 <button type="button" className="lp-mini-pill" onClick={() => handleSearchDemo('Menteng')}>
                   Taman Menteng
@@ -68,33 +85,40 @@ export const FiturDemoSection = ({ onToast }) => {
               </div>
               <div style={{ marginTop: '8px', fontSize: '12px', color: 'var(--lp-teal)', fontWeight: 600 }}>
                 {selectedDemoSpace
-                  ? `${selectedDemoSpace.nama} (${selectedDemoSpace.kategori}, ${selectedDemoSpace.wilayah}) • Terhubung ke Satu Data Jakarta`
+                  ? `${selectedDemoSpace.nama} (${selectedDemoSpace.kategori}, ${selectedDemoSpace.wilayah}) · Terhubung ke Satu Data Jakarta`
                   : 'Klik salah satu taman untuk melihat respon instan.'}
               </div>
             </div>
           </div>
 
-          <div className="lp-card">
-            <div className="lp-ico" aria-hidden="true">🔎</div>
+          <div className="lp-card lp-rv">
+            <div className="lp-ico" aria-hidden="true">
+              <Search size={22} color="#0F766E" />
+            </div>
             <h3>Status kondisi terbuka</h3>
             <p>Setiap fasilitas punya status dan riwayat yang bisa dibaca siapa saja.</p>
             <div className="lp-demo-box">
-              <div style={{ fontWeight: 700, marginBottom: '6px' }}>🧪 Simulasi status (klik fasilitas):</div>
+              <div style={{ fontWeight: 700, marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <FlaskConical size={14} color="#0F766E" />
+                <span>Simulasi status (klik fasilitas):</span>
+              </div>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 {[
-                  { name: 'Penerangan', icon: '💡' },
-                  { name: 'Toilet', icon: '🚻' },
-                  { name: 'Bangku', icon: '🪑' },
-                ].map((f) => {
-                  const st = facState[f.name];
+                  { name: 'Penerangan', Icon: Lightbulb },
+                  { name: 'Toilet', Icon: Droplets },
+                  { name: 'Bangku', Icon: Armchair },
+                ].map(({ name, Icon }) => {
+                  const st = facState[name];
                   return (
                     <button
-                      key={f.name}
+                      key={name}
                       type="button"
                       className="lp-mini-pill"
-                      onClick={() => toggleFacility(f.name)}
+                      onClick={() => toggleFacility(name)}
                     >
-                      {f.icon} {f.name}: <b>{STATUS_LABEL[st]}</b>
+                      <Icon size={13} color="#0F766E" />
+                      <span>{name}:</span>
+                      <b>{STATUS_LABEL[st]}</b>
                     </button>
                   );
                 })}
@@ -105,12 +129,17 @@ export const FiturDemoSection = ({ onToast }) => {
             </div>
           </div>
 
-          <div className="lp-card">
-            <div className="lp-ico" aria-hidden="true">✅</div>
+          <div className="lp-card lp-rv">
+            <div className="lp-ico" aria-hidden="true">
+              <CheckCircle2 size={22} color="#0F766E" />
+            </div>
             <h3>Validasi lokasi otomatis</h3>
             <p>Laporan dicek lewat GPS dan foto dalam radius 100 meter, lalu dimoderasi petugas.</p>
             <div className="lp-demo-box">
-              <div style={{ fontWeight: 700, marginBottom: '6px' }}>📏 Tes Jarak Haversine:</div>
+              <div style={{ fontWeight: 700, marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Ruler size={14} color="#0F766E" />
+                <span>Tes Jarak Haversine:</span>
+              </div>
               <input
                 type="range"
                 min="20"
@@ -127,10 +156,15 @@ export const FiturDemoSection = ({ onToast }) => {
                   fontSize: '12px',
                   fontWeight: 700,
                   color: dist <= 100 ? '#047857' : '#92400E',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
                 }}
               >
-                Jarak: {dist} m →{' '}
-                {dist <= 100 ? '✅ Dalam Radius (Auto-Tayang Langsung)' : '⚠️ Di Luar Batas 100m (Antrean Petugas)'}
+                {dist <= 100 ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
+                <span>
+                  Jarak: {dist} m — {dist <= 100 ? 'Dalam Radius (Auto-Tayang Langsung)' : 'Di Luar Batas 100m (Antrean Petugas)'}
+                </span>
               </div>
             </div>
           </div>
@@ -141,4 +175,3 @@ export const FiturDemoSection = ({ onToast }) => {
 };
 
 export default FiturDemoSection;
-

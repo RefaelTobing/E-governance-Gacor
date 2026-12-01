@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ThumbsUp, ThumbsDown, CheckCircle2 } from 'lucide-react';
 
 const FAQ_ITEMS = [
   {
@@ -55,12 +56,12 @@ export const FaqSection = ({ onToast }) => {
 
   const handleTagClick = (tag) => {
     setActiveTag(tag.id);
-    onToast?.(`Menyaring topik FAQ: ${tag.label}`, '❓');
+    onToast?.(`Menyaring topik FAQ: ${tag.label}`);
   };
 
   const handleFeedback = (id) => {
     setFeedbackGiven((prev) => ({ ...prev, [id]: true }));
-    onToast?.('Umpan balik FAQ berhasil dicatat', '👍');
+    onToast?.('Umpan balik FAQ berhasil dicatat');
   };
 
   return (
@@ -133,17 +134,17 @@ export const FaqSection = ({ onToast }) => {
                       }}
                     >
                       {feedbackGiven[item.id] ? (
-                        <span style={{ color: 'var(--lp-teal)', fontWeight: 700 }}>
-                          ✅ Terima kasih atas tanggapanmu!
+                        <span style={{ color: 'var(--lp-teal)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                          <CheckCircle2 size={14} /> Terima kasih atas tanggapanmu!
                         </span>
                       ) : (
                         <>
                           <span>Membantu?</span>
                           <button type="button" className="lp-mini-pill" onClick={() => handleFeedback(item.id)}>
-                            👍 Ya
+                            <ThumbsUp size={12} /> Ya
                           </button>
                           <button type="button" className="lp-mini-pill" onClick={() => handleFeedback(item.id)}>
-                            👎 Belum
+                            <ThumbsDown size={12} /> Belum
                           </button>
                         </>
                       )}
@@ -160,4 +161,3 @@ export const FaqSection = ({ onToast }) => {
 };
 
 export default FaqSection;
-
