@@ -18,7 +18,7 @@ import ModalSimulasiLapor from '../components/ModalSimulasiLapor';
 export const HomePage = () => {
   const location = useLocation();
   const rootRef = useRef(null);
-  const [scrollScale, setScrollScale] = useState(0);
+  const progressRef = useRef(null);
   const [detailSpace, setDetailSpace] = useState(null);
   const [focusedMapSpace, setFocusedMapSpace] = useState(null);
   const [simulasiOpen, setSimulasiOpen] = useState(false);
@@ -35,30 +35,56 @@ export const HomePage = () => {
   };
 
   useEffect(() => {
-    const onScroll = () => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+
+    // Kumpulkan elemen parallax sekali, bukan querySelectorAll di tiap event scroll.
+    const ctaLayers = Array.from(root.querySelectorAll('.lp-cta-box .lp-layer[data-p]')).map(
+      (el) => ({
+        el,
+        host: el.closest('.lp-cta-box'),
+        strength: parseFloat(el.dataset.p || '0'),
+      })
+    );
+    const giants = Array.from(root.querySelectorAll('.lp-giant')).map((el) => ({
+      el,
+      host: el.closest('section'),
+    }));
+    const decorations = Array.from(root.querySelectorAll('.lp-dec[data-p]')).map((el) => ({
+      el,
+      host: el.closest('section'),
+      strength: parseFloat(el.dataset.p || '0'),
+    }));
+
+    let rafId = null;
+
+    const applyScrollEffects = () => {
+      rafId = null;
+
       const doc = document.documentElement;
       const max = Math.max(1, doc.scrollHeight - window.innerHeight);
-      setScrollScale(Math.min(1, Math.max(0, window.scrollY / max)));
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${Math.min(
+          1,
+          Math.max(0, window.scrollY / max)
+        )})`;
+      }
 
-      const root = rootRef.current;
-      if (!root) return;
       const reduce =
         window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduce) return;
 
       const vh = window.innerHeight;
-      root.querySelectorAll('.lp-cta-box .lp-layer[data-p]').forEach((el) => {
-        const host = el.closest('.lp-cta-box');
+
+      ctaLayers.forEach(({ el, host, strength }) => {
         if (!host) return;
         const r = host.getBoundingClientRect();
         if (r.bottom < -150 || r.top > vh + 150) return;
         const c = vh / 2 - (r.top + r.height / 2);
-        const p = parseFloat(el.dataset.p || '0');
-        el.style.translate = `0px ${(c * p).toFixed(1)}px`;
+        el.style.translate = `0px ${(c * strength).toFixed(1)}px`;
       });
 
-      root.querySelectorAll('.lp-giant').forEach((el) => {
-        const host = el.closest('section');
+      giants.forEach(({ el, host }) => {
         if (!host) return;
         const r = host.getBoundingClientRect();
         if (r.bottom < -150 || r.top > vh + 150) return;
@@ -66,19 +92,25 @@ export const HomePage = () => {
         el.style.translate = `${(c * 0.25).toFixed(1)}px 0px`;
       });
 
-      root.querySelectorAll('.lp-dec[data-p]').forEach((el) => {
-        const host = el.closest('section');
+      decorations.forEach(({ el, host, strength }) => {
         if (!host) return;
         const r = host.getBoundingClientRect();
         if (r.bottom < -250 || r.top > vh + 250) return;
         const c = vh / 2 - (r.top + r.height / 2);
-        const p = parseFloat(el.dataset.p || '0');
-        el.style.translate = `0px ${(c * p).toFixed(1)}px`;
+        el.style.translate = `0px ${(c * strength).toFixed(1)}px`;
       });
     };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(applyScrollEffects);
+    };
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    applyScrollEffects();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // Scroll-reveal (.lp-rv) via IntersectionObserver
@@ -206,11 +238,7 @@ export const HomePage = () => {
       </svg>
 
       {/* Scroll Progress Bar */}
-      <div
-        className="lp-progress"
-        style={{ transform: `scaleX(${scrollScale})` }}
-        aria-hidden="true"
-      />
+      <div className="lp-progress" ref={progressRef} aria-hidden="true" />
 
       {/* Cursor Ring Follower */}
       {/* Seksi 1: Hero SVG Parallax Interaktif */}

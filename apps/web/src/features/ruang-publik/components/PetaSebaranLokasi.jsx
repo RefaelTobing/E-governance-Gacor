@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Polygon, useMap, useMapEvents } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import { MapPin, Loader } from 'lucide-react';
 import L from 'leaflet';
 import { JAKARTA_CENTER } from '../../../config/constants';
+import { JAKARTA_MASK_POSITIONS, JAKARTA_MASK_PATH_OPTIONS } from '../utils/jakartaMask';
+import { createCustomIcon, createClusterCustomIcon } from '../utils/petaMarkers';
 import { PetaZoomPinch } from '../../../components';
 
 import 'leaflet.markercluster/dist/MarkerCluster.css';
@@ -37,60 +39,9 @@ const PetaKlikHandler = ({ onPilih }) => {
   return null;
 };
 
-const createCustomIcon = (color = '#10b981') =>
-  L.divIcon({
-    className: '',
-    html: `
-      <div style="
-        background-color: ${color};
-        width: 32px;
-        height: 32px;
-        border-radius: 50% 50% 50% 0;
-        transform: rotate(-45deg);
-        border: 3px solid white;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-      "></div>
-    `,
-    iconSize: [32, 32],
-    iconAnchor: [16, 32],
-    popupAnchor: [0, -36],
-  });
-
 // Satu ikon dipakai bersama seluruh marker. Membuat divIcon baru per marker
 // pada setiap render membuang CPU saat filter berubah.
-const IKON_RUANG = createCustomIcon('#10b981');
-
-// FE-08: Custom styling untuk bubble cluster marker agar konsisten dengan warna brand.
-const createClusterCustomIcon = (cluster) => {
-  const count = cluster.getChildCount();
-  let size = 36;
-  if (count >= 100) size = 48;
-  else if (count >= 10) size = 42;
-
-  return L.divIcon({
-    html: `
-      <div style="
-        width: ${size}px;
-        height: ${size}px;
-        background: #0F766E;
-        color: white;
-        font-weight: 700;
-        font-size: ${size >= 48 ? '14px' : '12px'};
-        border: 3px solid white;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.4);
-      ">
-        ${count}
-      </div>
-    `,
-    className: 'custom-marker-cluster',
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-  });
-};
+const IKON_RUANG = createCustomIcon('#0F766E');
 
 const DEFAULT_ZOOM = 13;
 // Peta adalah fokus utama halaman daftar, jadi tingginya ikut viewport dan berhenti
@@ -246,8 +197,9 @@ const PetaSebaranLokasi = ({
             center={mapCenter}
             zoom={DEFAULT_ZOOM}
             preferCanvas
-            minZoom={10}
+            minZoom={9.2}
             maxZoom={19}
+            zoomSnap={0.2}
             style={{ height: '100%', width: '100%', zIndex: 0, filter: 'grayscale(20%) contrast(1.05)' }}
             scrollWheelZoom={false}
           >
@@ -263,6 +215,12 @@ const PetaSebaranLokasi = ({
             keepBuffer={2}
             detectRetina={false}
             maxZoom={19}
+          />
+
+          <Polygon
+            positions={JAKARTA_MASK_POSITIONS}
+            interactive={false}
+            pathOptions={JAKARTA_MASK_PATH_OPTIONS}
           />
 
           {userCoords && (

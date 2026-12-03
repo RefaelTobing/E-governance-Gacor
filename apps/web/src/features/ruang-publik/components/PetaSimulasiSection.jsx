@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, Polygon, useMap } from 'react-leaflet';
+import MarkerClusterGroup from 'react-leaflet-cluster';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import { Navigation, MapPin, CheckCircle2, AlertTriangle, Route, Clock, Loader } from 'lucide-react';
 import { Button } from '../../../components';
 import { JAKARTA_CENTER } from '../../../config/constants';
@@ -9,10 +12,12 @@ import { getPublicSpaces } from '../../../services/ruangPublikService';
 import { useRuteOsrm } from '../../../hooks/useRuteOsrm';
 import { DEMO_SPACES, getKategoriLabel, normalizeStatusKey } from './RuangPilihanSection';
 import { burstParticles } from '../utils/landingEffects';
+import { JAKARTA_MASK_POSITIONS, JAKARTA_MASK_PATH_OPTIONS } from '../utils/jakartaMask';
+import { createCustomIcon, createClusterCustomIcon } from '../utils/petaMarkers';
 
 const MAP_CATEGORIES = ['Semua', 'Taman Kota', 'RPTRA', 'Taman Lingkungan'];
 const STATUS_LABEL = { ok: 'Baik', warn: 'Perlu Perhatian', bad: 'Rusak' };
-const STATUS_COLOR = { ok: '#10B981', warn: '#EAB308', bad: '#EF4444' };
+const STATUS_COLOR = { ok: '#0F766E', warn: '#EAB308', bad: '#EF4444' };
 
 // Rumus Haversine menghitung jarak dua koordinat geografis dalam meter
 export const hitungJarakHaversine = (lat1, lon1, lat2, lon2) => {
@@ -26,20 +31,16 @@ export const hitungJarakHaversine = (lat1, lon1, lat2, lon2) => {
   return Math.round(2 * R * Math.asin(Math.sqrt(a)));
 };
 
-const createPinIcon = (color, selected = false) =>
-  L.divIcon({
-    className: '',
-    html: `<div style="
-      width:${selected ? 22 : 16}px;
-      height:${selected ? 22 : 16}px;
-      border-radius:50%;
-      background:${color};
-      border:3px solid #FFFFFF;
-      box-shadow:0 2px 8px rgba(15,23,42,0.35);
-    "></div>`,
-    iconSize: [selected ? 22 : 16, selected ? 22 : 16],
-    iconAnchor: [selected ? 11 : 8, selected ? 11 : 8],
-  });
+const STATUS_PIN_ICONS = {
+  ok: createCustomIcon(STATUS_COLOR.ok, false),
+  warn: createCustomIcon(STATUS_COLOR.warn, false),
+  bad: createCustomIcon(STATUS_COLOR.bad, false),
+};
+const STATUS_PIN_ICONS_SELECTED = {
+  ok: createCustomIcon(STATUS_COLOR.ok, true),
+  warn: createCustomIcon(STATUS_COLOR.warn, true),
+  bad: createCustomIcon(STATUS_COLOR.bad, true),
+};
 
 const USER_PIN_ICON = L.divIcon({
   className: '',
@@ -90,7 +91,7 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
     let mounted = true;
     const loadMapSpaces = async () => {
       try {
-        const res = await getPublicSpaces({ limit: 30 });
+        const res = await getPublicSpaces({ limit: 80 });
         if (!mounted || !Array.isArray(res) || res.length === 0) return;
         const normalized = res
           .map((item) => {
@@ -260,6 +261,9 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
             <MapContainer
               center={mapCenter}
               zoom={mapZoom}
+              minZoom={9.2}
+              maxZoom={19}
+              zoomSnap={0.2}
               scrollWheelZoom={false}
               style={{ width: '100%', height: '100%', zIndex: 1 }}
             >
@@ -267,33 +271,50 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
+              <Polygon
+                positions={JAKARTA_MASK_POSITIONS}
+                interactive={false}
+                pathOptions={JAKARTA_MASK_PATH_OPTIONS}
+              />
               <MapFocusController center={mapCenter} zoom={mapZoom} />
 
-              {visibleSpaces.map((p) => {
-                const key = p.id || p.nama;
-                const isSelected = key === selectedId;
-                const statusKey = p.status || 'ok';
-                return (
-                  <Marker
-                    key={key}
-                    position={[p.lat, p.lng]}
-                    icon={createPinIcon(STATUS_COLOR[statusKey] || '#10B981', isSelected)}
-                    eventHandlers={{
-                      click: () => {
-                        setSelectedId(key);
-                        setMapCenter([p.lat, p.lng]);
-                      },
-                    }}
-                  >
-                    <Popup>
-                      <strong>{p.nama}</strong>
-                      <div style={{ fontSize: '12px', marginTop: '2px' }}>
-                        {p.kategoriLabel || getKategoriLabel(p)} · {STATUS_LABEL[statusKey] || 'Baik'}
-                      </div>
-                    </Popup>
-                  </Marker>
-                );
-              })}
+              <MarkerClusterGroup
+                chunkedLoading
+                showCoverageOnHover={false}
+                removeOutsideVisibleBounds
+                animate={false}
+                disableClusteringAtZoom={17}
+                iconCreateFunction={createClusterCustomIcon}
+              >
+                {visibleSpaces.map((p) => {
+                  const key = p.id || p.nama;
+                  const isSelected = key === selectedId;
+                  const statusKey = p.status || 'ok';
+                  const pinIcon = isSelected
+                    ? STATUS_PIN_ICONS_SELECTED[statusKey] || STATUS_PIN_ICONS_SELECTED.ok
+                    : STATUS_PIN_ICONS[statusKey] || STATUS_PIN_ICONS.ok;
+                  return (
+                    <Marker
+                      key={key}
+                      position={[p.lat, p.lng]}
+                      icon={pinIcon}
+                      eventHandlers={{
+                        click: () => {
+                          setSelectedId(key);
+                          setMapCenter([p.lat, p.lng]);
+                        },
+                      }}
+                    >
+                      <Popup>
+                        <strong>{p.nama}</strong>
+                        <div style={{ fontSize: '12px', marginTop: '2px' }}>
+                          {p.kategoriLabel || getKategoriLabel(p)} · {STATUS_LABEL[statusKey] || 'Baik'}
+                        </div>
+                      </Popup>
+                    </Marker>
+                  );
+                })}
+              </MarkerClusterGroup>
 
               {userOrigin && (
                 <Marker position={[userOrigin.lat, userOrigin.lng]} icon={USER_PIN_ICON}>
