@@ -453,21 +453,20 @@ export const DaftarRuangPublikPage = () => {
             ariaLabel="Filter fasilitas"
           />
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
-            className="ruang-publik-filter"
+            className={`rp-locate-btn ${punyaLokasi ? 'is-active' : ''}`}
             onClick={requestLocation}
             disabled={isGeoLoading}
-            style={{ gap: '6px' }}
           >
             <Navigation size={14} />
-            {isGeoLoading ? 'Mencari Lokasi...' : 'Gunakan Lokasi Saya'}
+            {isGeoLoading ? 'Mencari Lokasi...' : punyaLokasi ? 'Lokasi Aktif' : 'Gunakan Lokasi Saya'}
           </Button>
           <Button
             variant="ghost"
             size="sm"
+            className="rp-reset-btn"
             onClick={handleReset}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: 'var(--radius-pill)' }}
           >
             <RotateCcw size={14} /> Reset Filter
           </Button>
@@ -695,7 +694,7 @@ export const DaftarRuangPublikPage = () => {
                       <span />
                     )}
                     <Button
-                      variant="primary"
+                      variant="secondary"
                       size="sm"
                       onClick={() => navigate(`/ruang-publik/${item.id}`)}
                       style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}

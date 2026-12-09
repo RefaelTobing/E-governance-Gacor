@@ -198,7 +198,9 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
   const [activeTab, setActiveTab] = useState('Semua Kategori');
   const [favorites, setFavorites] = useState({});
   const [activeCardIdx, setActiveCardIdx] = useState(0);
-  const [trackProgress, setTrackProgress] = useState(0);
+  const progressRef = useRef(null);
+  const cachedRef = useRef({ cards: [], medias: [], decs: [] });
+  const lastActiveRef = useRef(0);
 
   useEffect(() => {
     let mounted = true;
@@ -231,17 +233,7 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
     let dist = 0;
     let sh = 0;
     let rafId = null;
-
-    const measure = () => {
-      const sec = secRef.current;
-      const st = stickyRef.current;
-      const track = trackRef.current;
-      if (!sec || !st || !track) return;
-      dist = Math.max(0, track.scrollWidth - window.innerWidth);
-      sh = st.offsetHeight;
-      sec.style.height = `${dist + sh}px`;
-      updateTrack();
-    };
+    let visible = true;
 
     const updateTrack = () => {
       rafId = null;
@@ -254,40 +246,83 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
 
       const p = Math.max(0, Math.min(1, (64 - r.top) / Math.max(1, r.height - sh)));
       track.style.transform = `translate3d(${-p * dist}px, 0, 0)`;
-      setTrackProgress(p * 100);
+      if (progressRef.current) progressRef.current.style.width = `${p * 100}%`;
 
       // Dekorasi melayang ikut bergerak horizontal + sinusoidal
       const decOffsets = [220, -160, 300, -250];
-      decRefs.current.forEach((decEl, i) => {
+      cachedRef.current.decs.forEach((decEl, i) => {
         if (!decEl) return;
         const dx = -p * (decOffsets[i] || 0);
         const dy = Math.sin(p * 8 + i) * 18;
         decEl.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
       });
 
-      // Cari kartu yang paling dekat ke tengah viewport + parallax gambar
+      // Baca semua posisi dulu, baru tulis style, supaya tidak memicu
+      // layout thrash di setiap frame scroll.
+      const vw = window.innerWidth;
+      const cards = cachedRef.current.cards;
+      const rects = cards.map((card) => card.getBoundingClientRect());
+      const offsets = rects.map((rect) => (rect.left + rect.width / 2 - vw / 2) / vw);
+
+      const medias = cachedRef.current.medias;
+      for (let i = 0; i < medias.length; i += 1) {
+        const media = medias[i];
+        if (media && Math.abs(offsets[i]) < 1.5) {
+          media.style.translate = `${(-offsets[i] * 60).toFixed(1)}px 0px`;
+        }
+      }
+
+      // Cari kartu yang paling dekat ke tengah viewport
       let best = 0;
       let bd = 1e9;
-      cardRefs.current.forEach((c, i) => {
-        if (!c) return;
-        const b = c.getBoundingClientRect();
-        const off = (b.left + b.width / 2 - window.innerWidth / 2) / window.innerWidth;
-        const media = c.querySelector('.lp-place-img svg, .lp-place-img img');
-        if (media) {
-          media.style.translate = `${(-off * 60).toFixed(1)}px 0px`;
-        }
-        const d = Math.abs(b.left + b.width / 2 - window.innerWidth / 2);
+      for (let i = 0; i < rects.length; i += 1) {
+        const d = Math.abs(rects[i].left + rects[i].width / 2 - vw / 2);
         if (d < bd) {
           bd = d;
           best = i;
         }
-      });
-      setActiveCardIdx(best);
+      }
+      if (best !== lastActiveRef.current) {
+        lastActiveRef.current = best;
+        setActiveCardIdx(best);
+      }
+    };
+
+    const measure = () => {
+      const sec = secRef.current;
+      const st = stickyRef.current;
+      const track = trackRef.current;
+      if (!sec || !st || !track) return;
+      const cards = cardRefs.current.filter(Boolean);
+      cachedRef.current = {
+        cards,
+        medias: cards.map((card) =>
+          card.querySelector('.lp-place-img svg, .lp-place-img img')
+        ),
+        decs: decRefs.current.filter(Boolean),
+      };
+      dist = Math.max(0, track.scrollWidth - window.innerWidth);
+      sh = st.offsetHeight;
+      sec.style.height = `${dist + sh}px`;
+      updateTrack();
     };
 
     const req = () => {
+      if (!visible) return;
       if (!rafId) rafId = requestAnimationFrame(updateTrack);
     };
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              visible = entries[0].isIntersecting;
+              if (visible) req();
+            },
+            { rootMargin: '200px 0px' }
+          )
+        : null;
+    if (io && stickyRef.current) io.observe(stickyRef.current);
 
     measure();
     window.addEventListener('scroll', req, { passive: true });
@@ -296,6 +331,7 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
     return () => {
       window.removeEventListener('scroll', req);
       window.removeEventListener('resize', measure);
+      if (io) io.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
       if (secRef.current) secRef.current.style.height = '';
     };
@@ -365,7 +401,12 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
         </div>
 
         {loading ? (
-          <div className="lp-wrap" style={{ marginTop: '24px' }}>
+          <div
+            className="lp-wrap"
+            style={{ marginTop: '24px', width: '100%' }}
+            role="status"
+            aria-label="Memuat ruang publik pilihan"
+          >
             <div className="lp-cards lp-c3">
               {[1, 2, 3].map((n) => (
                 <div key={n} className="lp-card">
@@ -478,7 +519,7 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
             </div>
 
             <div className="lp-hp">
-              <i style={{ width: `${trackProgress}%` }} />
+              <i ref={progressRef} />
             </div>
             <p className="lp-hc">
               {activeCardIdx + 1} / {spaces.length} • scroll untuk geser

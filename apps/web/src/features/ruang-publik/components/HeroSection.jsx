@@ -1,8 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sun, Sunset, Moon, Sprout } from 'lucide-react';
 import { SearchInput, CategoryChip } from '../../../components';
-import { burstParticles } from '../utils/landingEffects';
 
 const HERO_CATEGORIES = [
   { id: 'taman-kota', label: 'Taman Kota' },
@@ -10,12 +8,6 @@ const HERO_CATEGORIES = [
   { id: 'rptra', label: 'RPTRA' },
   { id: 'taman-interaktif', label: 'Taman Interaktif' },
 ];
-
-const TOD_THEMES = {
-  siang: null,
-  sore: { a: '#FED7AA', b: '#FEF3C7', sun: '#F97316', dy: 110, city: '#9A3412' },
-  malam: { a: '#0B1B3A', b: '#134E4A', sun: '#E2E8F0', dy: -40, city: '#7DD3FC', night: true },
-};
 
 const TITLE_WORDS = ['Pantau', 'Kondisi', 'Ruang', 'Publik', 'Jakarta'];
 
@@ -26,19 +18,6 @@ export const HeroSection = () => {
   const layerRefs = useRef([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState(null);
-  const [tod, setTod] = useState('siang');
-  const [trees, setTrees] = useState([]);
-  const [treeCount, setTreeCount] = useState(0);
-
-  const stars = useMemo(
-    () =>
-      Array.from({ length: 22 }, (_, i) => ({
-        cx: ((i * 197) % 1400) + 20,
-        cy: ((i * 89) % 280) + 15,
-        r: (0.9 + (i % 3) * 0.45).toFixed(1),
-      })),
-    []
-  );
 
   useEffect(() => {
     const reduce =
@@ -95,23 +74,6 @@ export const HeroSection = () => {
     };
   }, []);
 
-  const handleHeroClick = (e) => {
-    if (e.target.closest('a,button,input,.lp-chip,.lp-tod,.chip')) return;
-    const heroEl = heroRef.current;
-    if (!heroEl) return;
-    const rect = heroEl.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const id = `${Date.now()}-${Math.random()}`;
-    setTrees((prev) => [...prev.slice(-23), { id, x, y }]);
-    setTreeCount((c) => c + 1);
-    burstParticles(heroEl, x, y, 10);
-
-    setTimeout(() => {
-      setTrees((prev) => prev.filter((t) => t.id !== id));
-    }, 7500);
-  };
-
   const handleSearch = (query) => {
     const q = (query || searchQuery).trim();
     if (q) {
@@ -126,20 +88,13 @@ export const HeroSection = () => {
     navigate(`/ruang-publik?kategori=${catId}`);
   };
 
-  const theme = TOD_THEMES[tod];
-  const heroStyle = theme
-    ? { '--sky1': theme.a, '--sky2': theme.b, '--city': theme.city }
-    : undefined;
-
   return (
     <header
       ref={heroRef}
       id="top"
-      className={`lp-hero ${theme?.night ? 'night' : ''}`}
-      style={heroStyle}
-      onClick={handleHeroClick}
+      className="lp-hero"
     >
-      {/* Layer 1: Matahari/Bulan & Bintang */}
+      {/* Layer 1: Matahari */}
       <svg
         ref={(el) => { layerRefs.current[0] = el; }}
         className="lp-layer"
@@ -153,13 +108,9 @@ export const HeroSection = () => {
           cx="1130"
           cy="190"
           r="74"
-          fill={theme?.sun || '#F59E0B'}
+          fill="#F59E0B"
           opacity="0.9"
-          style={theme ? { transform: `translateY(${theme.dy}px)` } : undefined}
         />
-        {stars.map((s, idx) => (
-          <circle key={idx} className="lp-star" cx={s.cx} cy={s.cy} r={s.r} fill="#FFFFFF" />
-        ))}
       </svg>
 
       {/* Layer 2: Awan */}
@@ -226,15 +177,6 @@ export const HeroSection = () => {
         </g>
       </svg>
 
-      {/* Pohon yang ditanam user */}
-      {trees.map((t) => (
-        <div key={t.id} className="lp-spr" style={{ left: `${t.x}px`, top: `${t.y}px` }} aria-hidden="true">
-          <svg width="46" height="76" viewBox="0 0 120 200">
-            <use href="#lp-tree" width="120" height="200" />
-          </svg>
-        </div>
-      ))}
-
       {/* Konten Utama Hero */}
       <div
         ref={(el) => {
@@ -247,7 +189,15 @@ export const HeroSection = () => {
         <h1>
           {TITLE_WORDS.map((word, idx) => (
             <React.Fragment key={word}>
-              <span className="lp-w" style={{ animationDelay: `${idx * 90}ms` }}>
+              <span
+                className="lp-w"
+                style={{
+                  animationDelay: `${idx * 90}ms`,
+                  ...(word === 'Jakarta'
+                    ? { boxShadow: 'inset 0 -0.22em 0 rgba(245, 158, 11, 0.38)', borderRadius: '4px' }
+                    : {}),
+                }}
+              >
                 {word}
               </span>
               {idx < TITLE_WORDS.length - 1 ? ' ' : ''}
@@ -260,6 +210,7 @@ export const HeroSection = () => {
 
         <div style={{ maxWidth: '640px', margin: '0 auto' }}>
           <SearchInput
+            className="hero-search-wrapper"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onSearch={handleSearch}
@@ -284,42 +235,6 @@ export const HeroSection = () => {
               onClick={() => handleCategoryClick(cat.id)}
             />
           ))}
-        </div>
-
-        <p className="lp-hint" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-          <Sprout size={15} color="#0F766E" />
-          {treeCount > 0
-            ? `${treeCount} pohon ditanam. Terus klik!`
-            : 'Klik di mana saja di area langit/taman untuk menanam pohon'}
-        </p>
-
-        <div>
-          <div className="lp-tod" role="group" aria-label="Pilih suasana waktu">
-            <button
-              type="button"
-              className={tod === 'siang' ? 'on' : ''}
-              onClick={() => setTod('siang')}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-            >
-              <Sun size={14} /> Siang
-            </button>
-            <button
-              type="button"
-              className={tod === 'sore' ? 'on' : ''}
-              onClick={() => setTod('sore')}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-            >
-              <Sunset size={14} /> Sore
-            </button>
-            <button
-              type="button"
-              className={tod === 'malam' ? 'on' : ''}
-              onClick={() => setTod('malam')}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-            >
-              <Moon size={14} /> Malam
-            </button>
-          </div>
         </div>
       </div>
 
