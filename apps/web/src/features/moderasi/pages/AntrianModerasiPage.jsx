@@ -1,14 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { RotateCcw, MapPin } from 'lucide-react';
 import { MOCK_WILAYAH, MOCK_MODERASI_STATS } from '../../../data/mockData';
 import { Button, Card, CardBody, StatusBadge, SearchInput, EmptyState, Skeleton } from '../../../components';
 import { getAdminReports, getModerasiStats } from '../../../services/laporanService';
 
+const STATUS_PARAM_KE_LABEL = {
+  menunggu_verifikasi: 'Menunggu Verifikasi',
+  diverifikasi: 'Diverifikasi',
+  dalam_penanganan: 'Dalam Penanganan',
+  selesai: 'Selesai',
+  ditolak: 'Ditolak',
+};
+
 export const AntrianModerasiPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialStatus = STATUS_PARAM_KE_LABEL[searchParams.get('status')] || 'Semua Status';
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedStatus, setSelectedStatus] = useState('Semua Status');
+  const [selectedStatus, setSelectedStatus] = useState(initialStatus);
   const [selectedWilayah, setSelectedWilayah] = useState('Semua Wilayah');
 
   const [queueList, setQueueList] = useState([]);
