@@ -59,9 +59,8 @@ export const getPublicSpaces = async (params = {}) => {
       ...item,
       // Backend mengirim foto utama di `image_url` (relatif); UI memakai `image`.
       image: fotoUtama(item),
-      // Endpoint daftar belum mengirim jam operasional; baris jam disembunyikan
-      // saat nilainya kosong supaya label tidak menggantung tanpa isi.
       jamOperasional: item.jam_operasional ?? item.jamOperasional ?? null,
+      tiketMasuk: item.tiket_masuk ?? item.tiketMasuk ?? null,
       stats: keStats(item.stats),
     }));
   } catch (error) {

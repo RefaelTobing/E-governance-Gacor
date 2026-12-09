@@ -104,9 +104,6 @@ export const DetailFasilitasWargaPage = () => {
             <StatusBadge status={fasilitas.status} />
           </div>
           <h1 className="text-display">{fasilitas.nama}</h1>
-          <p className="text-small" style={{ color: 'var(--color-text-muted)', marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <MapPin size={14} color="var(--color-text-muted)" /> {fasilitas.lokasiSpesifik || detail.alamat} · {detail.wilayah}
-          </p>
         </CardBody>
       </Card>
 
@@ -140,8 +137,8 @@ export const DetailFasilitasWargaPage = () => {
                   <div style={{ fontWeight: 700, fontSize: '14px', marginTop: '2px' }}>{fasilitas.kategori || 'Umum'}</div>
                 </div>
                 <div style={{ backgroundColor: 'var(--color-bg-main)', padding: '12px', borderRadius: 'var(--radius-md)' }}>
-                  <span className="text-caption">PEMANFAATAN AREA</span>
-                  <div style={{ fontWeight: 700, fontSize: '14px', marginTop: '2px' }}>{fasilitas.lokasiSpesifik || detail.wilayah}</div>
+                  <span className="text-caption">RUANG PUBLIK</span>
+                  <div style={{ fontWeight: 700, fontSize: '14px', marginTop: '2px' }}>{detail.nama}</div>
                 </div>
               </div>
             </CardBody>

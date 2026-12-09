@@ -315,12 +315,12 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
     const io =
       typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(
-            (entries) => {
-              visible = entries[0].isIntersecting;
-              if (visible) req();
-            },
-            { rootMargin: '200px 0px' }
-          )
+          (entries) => {
+            visible = entries[0].isIntersecting;
+            if (visible) req();
+          },
+          { rootMargin: '200px 0px' }
+        )
         : null;
     if (io && stickyRef.current) io.observe(stickyRef.current);
 
@@ -436,10 +436,10 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
                   Array.isArray(space.fasilitas) && space.fasilitas.length > 0
                     ? space.fasilitas
                     : [
-                        { nama: 'Penerangan', status: 'ok' },
-                        { nama: 'Toilet', status: 'warn' },
-                        { nama: 'Bangku', status: 'ok' },
-                      ];
+                      { nama: 'Penerangan', status: 'ok' },
+                      { nama: 'Toilet', status: 'warn' },
+                      { nama: 'Bangku', status: 'ok' },
+                    ];
 
                 return (
                   <article
@@ -458,9 +458,6 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
                       ) : (
                         <ParkSvgArt index={idx} />
                       )}
-                      <span className={`lp-badge ${statusKey} lp-place-st`}>
-                        {STATUS_LABEL[statusKey]}
-                      </span>
                       <b className="lp-img-idx" aria-hidden="true">
                         {String(idx + 1).padStart(2, '0')}
                       </b>
@@ -485,24 +482,22 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
                       </p>
 
                       <div className="lp-fcs">
-                        {facilities.slice(0, 3).map((f, fIdx) => {
-                          const fSt = normalizeStatusKey(f.status || f.kondisi);
-                          return (
-                            <span key={f.id || `${f.nama}-${fIdx}`} className="lp-fc">
-                              <i className={fSt} />
-                              {f.nama}
-                            </span>
-                          );
-                        })}
+                        {facilities.slice(0, 3).map((f, fIdx) => (
+                          <span key={f.id || `${f.nama}-${fIdx}`} className="lp-fc">
+                            {f.nama}
+                          </span>
+                        ))}
+                        {facilities.length > 3 && (
+                          <span className="lp-fc">+{facilities.length - 3} lainnya</span>
+                        )}
                       </div>
 
-                      <div className="lp-sc">
-                        <span>Skor kondisi fasilitas</span>
-                        <b>{score}%</b>
-                      </div>
-                      <div className="lp-scb">
-                        <i style={{ width: `${score}%`, background: scoreColor }} />
-                      </div>
+                      {(space.jamOperasional || space.tiketMasuk) && (
+                        <div style={{ fontSize: '12px', color: 'var(--lp-muted)', display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '2px' }}>
+                          {space.jamOperasional && <span>Jam buka: {space.jamOperasional}</span>}
+                          {space.tiketMasuk && <span>Tiket: {space.tiketMasuk}</span>}
+                        </div>
+                      )}
 
                       <div style={{ display: 'flex', gap: '8px', marginTop: 'auto', paddingTop: '8px', flexWrap: 'wrap' }}>
                         <Button size="sm" variant="primary" onClick={() => onOpenDetail?.(space)}>

@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { RotateCcw, MapPin, Clock, ArrowRight, Navigation, Trees, CheckCircle2, AlertCircle } from 'lucide-react';
+import { RotateCcw, MapPin, Clock, Ticket, ArrowRight, Navigation, Trees, CheckCircle2, AlertCircle } from 'lucide-react';
 import { MOCK_WILAYAH, MOCK_CATEGORIES } from '../../../data/mockData';
 import { Button, SearchInput, SelectDropdown, MultiSelectDropdown, CategoryChip, EmptyState, Skeleton } from '../../../components';
 import { getAllPublicSpaces, getPublicSpacesStats } from '../../../services/ruangPublikService';
@@ -87,12 +87,9 @@ export const DaftarRuangPublikPage = () => {
 
   const {
     location,
-    isManual,
     error: geoError,
     isLoading: isGeoLoading,
     requestLocation,
-    setManualLocation,
-    clearLocation,
   } = useGeolocation();
 
   const punyaLokasi = Number.isFinite(location.lat) && Number.isFinite(location.lng);
@@ -107,7 +104,14 @@ export const DaftarRuangPublikPage = () => {
       })
       .catch((err) => console.error('Error fetching public space stats:', err));
 
-    return () => {
+    const hasActiveFilter =
+    Boolean(searchTerm.trim()) ||
+    selectedWilayah !== 'Semua Wilayah' ||
+    selectedKategori !== 'semua' ||
+    selectedRadius !== RADIUS_BAWAAN ||
+    selectedFasilitas.length > 0;
+
+  return () => {
       isMounted = false;
     };
   }, []);
@@ -136,7 +140,14 @@ export const DaftarRuangPublikPage = () => {
 
     fetchSpaces();
 
-    return () => {
+    const hasActiveFilter =
+    Boolean(searchTerm.trim()) ||
+    selectedWilayah !== 'Semua Wilayah' ||
+    selectedKategori !== 'semua' ||
+    selectedRadius !== RADIUS_BAWAAN ||
+    selectedFasilitas.length > 0;
+
+  return () => {
       isMounted = false;
     };
   }, [acuanLat, acuanLng]);
@@ -158,7 +169,14 @@ export const DaftarRuangPublikPage = () => {
       })
       .catch((err) => console.error('Error fetching facility options:', err));
 
-    return () => {
+    const hasActiveFilter =
+    Boolean(searchTerm.trim()) ||
+    selectedWilayah !== 'Semua Wilayah' ||
+    selectedKategori !== 'semua' ||
+    selectedRadius !== RADIUS_BAWAAN ||
+    selectedFasilitas.length > 0;
+
+  return () => {
       isMounted = false;
     };
   }, []);
@@ -194,7 +212,14 @@ export const DaftarRuangPublikPage = () => {
         if (adaFotoA !== adaFotoB) {
           return adaFotoB ? 1 : -1;
         }
-        return (a.jarak_km ?? Number.POSITIVE_INFINITY) - (b.jarak_km ?? Number.POSITIVE_INFINITY);
+        const hasActiveFilter =
+    Boolean(searchTerm.trim()) ||
+    selectedWilayah !== 'Semua Wilayah' ||
+    selectedKategori !== 'semua' ||
+    selectedRadius !== RADIUS_BAWAAN ||
+    selectedFasilitas.length > 0;
+
+  return (a.jarak_km ?? Number.POSITIVE_INFINITY) - (b.jarak_km ?? Number.POSITIVE_INFINITY);
       }
       if (sortBy === 'kondisi') {
         const scoreA = (a.stats?.baik || 0) - (a.stats?.rusak || 0);
@@ -335,6 +360,13 @@ export const DaftarRuangPublikPage = () => {
     setSearchParams({});
   };
 
+  const hasActiveFilter =
+    Boolean(searchTerm.trim()) ||
+    selectedWilayah !== 'Semua Wilayah' ||
+    selectedKategori !== 'semua' ||
+    selectedRadius !== RADIUS_BAWAAN ||
+    selectedFasilitas.length > 0;
+
   return (
     <div className="container rp-page">
       <style>{`
@@ -426,10 +458,10 @@ export const DaftarRuangPublikPage = () => {
         </div>
       </section>
 
-      {/* SEARCH & FILTER BAR */}
+      {/* SEARCH BAR */}
       <div className="rp-filter-card ruang-publik-filter-card">
         <div className="rp-filter-row">
-          <div style={{ flex: 1, minWidth: '280px' }}>
+          <div className="rp-search-input-wrap">
             <SearchInput
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -452,62 +484,53 @@ export const DaftarRuangPublikPage = () => {
             placeholder="Fasilitas"
             ariaLabel="Filter fasilitas"
           />
+          {hasActiveFilter && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="rp-reset-btn"
+              onClick={handleReset}
+            >
+              <RotateCcw size={14} /> Reset
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* CATEGORY STRIP */}
+      <div className="rp-category-bar" role="group" aria-label="Filter kategori ruang publik">
+        {categories.map((cat) => (
+          <CategoryChip
+            key={cat.id}
+            category={cat}
+            isActive={selectedKategori === cat.id}
+            onClick={() => setSelectedKategori(cat.id)}
+          />
+        ))}
+      </div>
+
+      {/* MAP VIEW CONTAINER */}
+      <div className="rp-map-card">
+        <div className="rp-map-header">
+          <div className="rp-map-title-group">
+            <span className="text-small" style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <MapPin size={16} color="var(--color-primary)" /> Peta Sebaran Lokasi
+            </span>
+            <span className="rp-cat-pill">{filteredList.length} titik</span>
+          </div>
           <Button
             variant="ghost"
             size="sm"
-            className={`rp-locate-btn ${punyaLokasi ? 'is-active' : ''}`}
+            className="rp-locate-btn"
             onClick={requestLocation}
             disabled={isGeoLoading}
           >
             <Navigation size={14} />
-            {isGeoLoading ? 'Mencari Lokasi...' : punyaLokasi ? 'Lokasi Aktif' : 'Gunakan Lokasi Saya'}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="rp-reset-btn"
-            onClick={handleReset}
-          >
-            <RotateCcw size={14} /> Reset Filter
+            {isGeoLoading ? 'Mencari Lokasi...' : punyaLokasi ? 'Perbarui Lokasi' : 'Gunakan Lokasi Saya'}
           </Button>
         </div>
 
-        {geoError && (
-          <div style={{ color: 'var(--color-danger-text)', fontSize: '13px', marginBottom: '12px' }}>
-            {geoError}{' '}
-            <strong>Atau klik peta di bawah untuk menandai lokasi Anda secara manual.</strong>
-          </div>
-        )}
-
-        {punyaLokasi && (
-          <div
-            style={{
-              color: 'var(--color-success-text)',
-              fontSize: '13px',
-              marginBottom: '12px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '8px',
-              flexWrap: 'wrap',
-            }}
-          >
-            <span>
-              {`Jarak dihitung dari lokasi Anda ${isManual ? '(ditandai manual di peta)' : '(perangkat GPS)'}.`}
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={clearLocation}
-              style={{ fontSize: '12px', padding: '2px 8px', color: 'var(--color-text-muted)' }}
-            >
-              Hapus Lokasi (Gunakan Pusat Jakarta)
-            </Button>
-          </div>
-        )}
-
-        {/* Radius Control (Kompak: Preset + Slider) */}
-        <div className="rp-radius-box">
+        <div className="rp-map-toolbar">
           <div className="rp-radius-slider-wrap">
             <label htmlFor="radius-slider" className="text-caption" style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
               Radius:
@@ -522,9 +545,11 @@ export const DaftarRuangPublikPage = () => {
               onChange={(e) => setSelectedRadius(Number(e.target.value))}
               style={{ flex: 1, accentColor: 'var(--color-primary)', cursor: 'pointer' }}
             />
-            <span className="rp-cat-pill" style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
-              {selectedRadius >= RADIUS_MAX ? 'Semua' : `${selectedRadius} km`}
-            </span>
+            {![3, 10, 25, 100, RADIUS_MAX].includes(selectedRadius) && (
+              <span className="text-caption" style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', color: 'var(--color-primary)' }}>
+                {selectedRadius} km
+              </span>
+            )}
           </div>
           <div className="rp-radius-presets" role="group" aria-label="Pilihan cepat radius">
             {[
@@ -546,34 +571,17 @@ export const DaftarRuangPublikPage = () => {
           </div>
         </div>
 
-        {/* Category Pills */}
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <span className="text-caption" style={{ fontWeight: 700, marginRight: '4px' }}>Kategori:</span>
-          {categories.map((cat) => (
-            <CategoryChip
-              key={cat.id}
-              category={cat}
-              isActive={selectedKategori === cat.id}
-              onClick={() => setSelectedKategori(cat.id)}
-            />
-          ))}
-        </div>
-      </div>
+        {(geoError || punyaLokasi) && (
+          <div className={`rp-map-geo-status ${geoError ? 'is-error' : 'is-ok'}`}>
+            {geoError ? geoError : 'Jarak dihitung dari lokasi perangkat Anda.'}
+          </div>
+        )}
 
-      {/* MAP VIEW CONTAINER */}
-      <div className="rp-map-card">
-        <div className="rp-map-header">
-          <span className="text-small" style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <MapPin size={16} color="var(--color-primary)" /> Peta Sebaran Lokasi (Sesuai Radius & Filter)
-          </span>
-          <span className="rp-cat-pill">{filteredList.length} titik ditemukan</span>
-        </div>
         <Suspense fallback={<Skeleton width="100%" height="420px" borderRadius="0" />}>
           <PetaSebaranLokasi
             items={filteredList}
             loading={isLoading}
             userLocation={location}
-            onSetManualLocation={setManualLocation}
           />
         </Suspense>
       </div>
@@ -617,7 +625,7 @@ export const DaftarRuangPublikPage = () => {
               typeof item.kategori === 'object'
                 ? item.kategori?.label || 'Kategori'
                 : item.kategori || item.kategori_id || 'Kategori';
-            const kondisi = hitungSkorKondisi(item.stats);
+            const jumlahFasilitas = Array.isArray(item.fasilitas) ? item.fasilitas.length : 0;
 
             return (
               <article key={item.id} className="rp-place-card ruang-publik-list-card">
@@ -627,12 +635,9 @@ export const DaftarRuangPublikPage = () => {
                   ) : (
                     <FotoRuangPlaceholder kategoriId={item.kategori_id} iconSize={36} />
                   )}
-                  <span className={`badge ${kondisi.badgeClass} rp-place-status`}>
-                    {kondisi.label}
-                  </span>
                   {item.jarak_km !== undefined && item.jarak_km !== null && (
                     <span className="rp-place-dist">
-                      {item.jarak_km.toFixed(2)} km
+                      {item.jarak_km.toFixed(1)} km
                     </span>
                   )}
                 </div>
@@ -647,54 +652,40 @@ export const DaftarRuangPublikPage = () => {
                     </span>
                   </p>
 
-                  {kondisi.pct !== null && (
-                    <>
-                      <div className="rp-score-row">
-                        <span>Skor kondisi fasilitas</span>
-                        <span>{kondisi.pct}%</span>
-                      </div>
-                      <div className="rp-score-bar">
-                        <i style={{ width: `${kondisi.pct}%`, background: kondisi.barColor }} />
-                      </div>
-                    </>
+                  {(item.jamOperasional || item.tiketMasuk) && (
+                    <div className="rp-visit-meta">
+                      {item.jamOperasional && (
+                        <span className="rp-visit-meta-item">
+                          <Clock size={13} aria-hidden="true" />
+                          <span>{item.jamOperasional}</span>
+                        </span>
+                      )}
+                      {item.tiketMasuk && (
+                        <span className="rp-visit-meta-item">
+                          <Ticket size={13} aria-hidden="true" />
+                          <span>{item.tiketMasuk}</span>
+                        </span>
+                      )}
+                    </div>
                   )}
 
-                  <div className="rp-stat-summary" aria-label="Ringkasan kondisi fasilitas">
-                    <span className="rp-stat-item">
-                      <span className="rp-stat-dot rp-stat-dot--ok" aria-hidden="true" />
-                      {item.stats?.baik || 0} Baik
-                    </span>
-                    <span className="rp-stat-item">
-                      <span className="rp-stat-dot rp-stat-dot--warn" aria-hidden="true" />
-                      {item.stats?.perluPerhatian || 0} Perhatian
-                    </span>
-                    <span className="rp-stat-item">
-                      <span className="rp-stat-dot rp-stat-dot--bad" aria-hidden="true" />
-                      {item.stats?.rusak || 0} Rusak
-                    </span>
-                  </div>
-
-                  {Array.isArray(item.fasilitas) && item.fasilitas.length > 0 && (
+                  {jumlahFasilitas > 0 && (
                     <div className="rp-fac-pills">
                       {item.fasilitas.slice(0, 3).map((f) => (
                         <span key={f.id || f.nama} className="rp-fac-pill">
                           {f.nama}
                         </span>
                       ))}
-                      {item.fasilitas.length > 3 && (
-                        <span className="rp-fac-pill">+{item.fasilitas.length - 3} lainnya</span>
+                      {jumlahFasilitas > 3 && (
+                        <span className="rp-fac-pill">+{jumlahFasilitas - 3} lainnya</span>
                       )}
                     </div>
                   )}
 
                   <div className="rp-place-footer">
-                    {item.jamOperasional ? (
-                      <span className="text-caption" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <Clock size={13} /> {item.jamOperasional}
-                      </span>
-                    ) : (
-                      <span />
-                    )}
+                    <span className="text-caption" style={{ color: 'var(--color-text-muted)' }}>
+                      {jumlahFasilitas > 0 ? `${jumlahFasilitas} fasilitas tersedia` : item.wilayah || 'DKI Jakarta'}
+                    </span>
                     <Button
                       variant="secondary"
                       size="sm"

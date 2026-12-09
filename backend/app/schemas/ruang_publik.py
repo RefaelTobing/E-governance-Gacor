@@ -49,6 +49,8 @@ class RuangPublikListResponse(BaseModel):
     longitude: Optional[Decimal] = None
     verified: Optional[bool] = False
     image_url: Optional[str] = None
+    jam_operasional: Optional[str] = None
+    tiket_masuk: Optional[str] = None
     jarak_km: Optional[float] = None
     fasilitas: List[FasilitasRingkas] = []
     stats: Dict[str, int] = {}

@@ -3,12 +3,12 @@ import { useParams, useNavigate, useLocation, useSearchParams, Link } from 'reac
 import {
   Trees,
   MapPin,
-  ShieldCheck,
   Share2,
   Bookmark,
   Map,
   Navigation,
   Clock,
+  Calendar,
   Ticket,
   Accessibility,
   PawPrint,
@@ -32,6 +32,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { useProfil } from '../../../context/ProfilContext';
 import { useGeolocation } from '../../../hooks/useGeolocation';
 import { useRuteOsrm } from '../../../hooks/useRuteOsrm';
+import { ringkasJamDanHari } from '../../../utils/jamOperasional';
 
 const PetaDetailRuang = lazy(() => import('../components/PetaDetailRuang'));
 
@@ -489,17 +490,6 @@ export const DetailRuangPublikPage = () => {
       {/* PAGE HEADER */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 'var(--space-lg)', marginBottom: 'var(--space-2xl)' }}>
         <div>
-          <div style={{ display: 'flex', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
-            <span className="badge badge-info" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <Trees size={14} /> {detail.kategori}
-            </span>
-            <span className="badge badge-neutral" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <MapPin size={14} /> {detail.alamat}
-            </span>
-            <span className="badge badge-success" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <ShieldCheck size={14} /> {detail.verified ? 'Aset Terverifikasi Pemprov DKI' : 'Terdaftar'}
-            </span>
-          </div>
           <h1 className="text-display">{detail.nama}</h1>
           <p className="text-body" style={{ color: 'var(--color-text-muted)', maxWidth: '800px', marginTop: '4px' }}>
             {detail.deskripsi}
@@ -607,12 +597,9 @@ export const DetailRuangPublikPage = () => {
         <Card>
           <CardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-md)', gap: '8px', flexWrap: 'wrap' }}>
-              <div>
-                <h3 className="h3" style={{ fontSize: '18px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Map size={18} color="var(--color-primary)" /> Peta Akses & Batas Kawasan
-                </h3>
-                <p className="text-caption">{detail.alamat}</p>
-              </div>
+              <h3 className="h3" style={{ fontSize: '18px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Map size={18} color="var(--color-primary)" /> Peta Akses & Batas Kawasan
+              </h3>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <Button
                   variant={showMap ? 'outline' : 'primary'}
@@ -695,20 +682,43 @@ export const DetailRuangPublikPage = () => {
           </CardBody>
         </Card>
 
-        {/* Jam & Aksesibilitas Warga */}
+        {/* Detail Ruang Terbuka */}
         <Card>
           <CardBody style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
             <div>
               <h3 className="h3" style={{ fontSize: '18px', marginBottom: 'var(--space-md)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Clock size={18} color="var(--color-primary)" /> Jam & Aksesibilitas Warga
+                <Trees size={18} color="var(--color-primary)" /> Detail Ruang Terbuka
               </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-md)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border)', paddingBottom: '8px' }}>
-                  <span className="text-small" style={{ color: 'var(--color-text-muted)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <Clock size={14} /> Jam Buka
-                  </span>
-                  <strong className="text-small">{detail.jamOperasional}</strong>
-                </div>
+                {detail.alamat && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', borderBottom: '1px solid var(--color-border)', paddingBottom: '8px' }}>
+                    <span className="text-small" style={{ color: 'var(--color-text-muted)', display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                      <MapPin size={14} /> Alamat
+                    </span>
+                    <strong className="text-small" style={{ textAlign: 'right' }}>{detail.alamat}</strong>
+                  </div>
+                )}
+                {(() => {
+                  const { jam, hari } = ringkasJamDanHari(detail.jamOperasional);
+                  return (
+                    <>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', borderBottom: '1px solid var(--color-border)', paddingBottom: '8px' }}>
+                        <span className="text-small" style={{ color: 'var(--color-text-muted)', display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                          <Clock size={14} /> Jam Buka
+                        </span>
+                        <strong className="text-small" style={{ textAlign: 'right' }}>{jam}</strong>
+                      </div>
+                      {hari && (
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', borderBottom: '1px solid var(--color-border)', paddingBottom: '8px' }}>
+                          <span className="text-small" style={{ color: 'var(--color-text-muted)', display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                            <Calendar size={14} /> Hari
+                          </span>
+                          <strong className="text-small" style={{ textAlign: 'right' }}>{hari}</strong>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border)', paddingBottom: '8px' }}>
                   <span className="text-small" style={{ color: 'var(--color-text-muted)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                     <Ticket size={14} /> Tiket Masuk
@@ -786,9 +796,6 @@ export const DetailRuangPublikPage = () => {
                         <StatusBadge status={fas.status} />
                       </div>
                       <p className="text-small facility-list-description">{fas.deskripsi}</p>
-                      <span className="text-caption facility-list-location">
-                        <MapPin size={12} /> {fas.lokasiSpesifik}
-                      </span>
                     </div>
                     <div className="facility-list-actions">
                       <Button variant="outline" size="sm" onClick={() => navigate(`/ruang-publik/${detail.id}/fasilitas/${fas.id}`)}>
