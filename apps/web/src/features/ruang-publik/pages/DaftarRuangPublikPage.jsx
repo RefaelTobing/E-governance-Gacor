@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { RotateCcw, MapPin, Clock, ArrowRight, Navigation, Trees, CheckCircle2, AlertCircle } from 'lucide-react';
 import { MOCK_WILAYAH, MOCK_CATEGORIES } from '../../../data/mockData';
@@ -7,12 +7,12 @@ import { getAllPublicSpaces, getPublicSpacesStats } from '../../../services/ruan
 import { getFacilityOptions } from '../../../services/fasilitasService';
 import { JAKARTA_CENTER, DEFAULT_RADIUS_KM } from '../../../config/constants';
 import { getCategories } from '../../../services/categoryService';
-import PetaSebaranLokasi from '../components/PetaSebaranLokasi';
 import FotoRuangPlaceholder from '../components/FotoRuangPlaceholder';
 import useGeolocation from '../../../hooks/useGeolocation';
 import { burstParticles } from '../utils/landingEffects';
-import 'leaflet/dist/leaflet.css';
 import '../styles/daftarRuangPublik.css';
+
+const PetaSebaranLokasi = lazy(() => import('../components/PetaSebaranLokasi'));
 
 const RADIUS_MIN = 1;
 const RADIUS_MAX = 1000;
@@ -568,12 +568,14 @@ export const DaftarRuangPublikPage = () => {
           </span>
           <span className="rp-cat-pill">{filteredList.length} titik ditemukan</span>
         </div>
-        <PetaSebaranLokasi
-          items={filteredList}
-          loading={isLoading}
-          userLocation={location}
-          onSetManualLocation={setManualLocation}
-        />
+        <Suspense fallback={<Skeleton width="100%" height="420px" borderRadius="0" />}>
+          <PetaSebaranLokasi
+            items={filteredList}
+            loading={isLoading}
+            userLocation={location}
+            onSetManualLocation={setManualLocation}
+          />
+        </Suspense>
       </div>
 
       {/* LIST CONTENT HEADER */}

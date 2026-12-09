@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup, Polygon, useMap, useMapEvents } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import { MapPin, Loader } from 'lucide-react';
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { JAKARTA_CENTER } from '../../../config/constants';
 import { JAKARTA_MASK_POSITIONS, JAKARTA_MASK_PATH_OPTIONS } from '../utils/jakartaMask';
 import { createCustomIcon, createClusterCustomIcon } from '../utils/petaMarkers';
@@ -70,31 +71,6 @@ const PetaSebaranLokasi = ({
   const pusatLng = hasUserLocation ? userLocation.lng : JAKARTA_CENTER.lng;
   const userCoords = hasUserLocation ? [userLocation.lat, userLocation.lng] : null;
   const [mapCenter, setMapCenter] = useState([pusatLat, pusatLng]);
-  const wadahPetaRef = useRef(null);
-  const [petaSiap, setPetaSiap] = useState(false);
-
-  // Tunda mount Leaflet sampai peta mendekati viewport. Tile OSM dan 1200
-  // marker tidak perlu dimulai saat pengguna masih membaca hero/filter.
-  useEffect(() => {
-    if (loading) return undefined;
-    const node = wadahPetaRef.current;
-    if (!node) return undefined;
-    if (typeof IntersectionObserver === 'undefined') {
-      setPetaSiap(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setPetaSiap(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '600px 0px' }
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [loading]);
 
   useEffect(() => {
     setMapCenter((prev) => (prev[0] === pusatLat && prev[1] === pusatLng ? prev : [pusatLat, pusatLng]));
@@ -113,30 +89,12 @@ const PetaSebaranLokasi = ({
       .sort((a, b) => (a.jarak_km ?? Infinity) - (b.jarak_km ?? Infinity));
   }, [items]);
 
-  if (loading) {
-    return (
-      <div
-        style={{
-          height: TINGGI_PETA,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: 'var(--color-bg-main)',
-          gap: '12px',
-          color: 'var(--color-text-muted)',
-        }}
-      >
-        <Loader size={28} style={{ animation: 'spin 1s linear infinite' }} color="var(--color-success)" />
-        <span className="text-small">Memuat peta sebaran lokasi...</span>
-        <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
-      </div>
-    );
-  }
+  // Pinpoint dirender tertunda setelah peta dasar tampil agar pan/zoom tidak terblokir.
+  const lokasiTertunda = useDeferredValue(lokasiTampil);
 
   return (
     <div style={{ position: 'relative', width: '100%' }}>
-      <div ref={wadahPetaRef} style={{ position: 'relative', height: TINGGI_PETA, width: '100%' }}>
+      <div style={{ position: 'relative', height: TINGGI_PETA, width: '100%' }}>
         {onSetManualLocation && (
           <div
             style={{
@@ -166,7 +124,33 @@ const PetaSebaranLokasi = ({
           </div>
         )}
 
-        {lokasiTampil.length === 0 && (
+        {loading && (
+          <div
+            style={{
+              position: 'absolute',
+              top: '12px',
+              right: '12px',
+              zIndex: 1000,
+              backgroundColor: 'var(--color-surface)',
+              border: '1px solid var(--color-border)',
+              padding: '8px 12px',
+              borderRadius: 'var(--radius-md)',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              pointerEvents: 'none',
+            }}
+          >
+            <Loader size={14} style={{ animation: 'spin 1s linear infinite' }} color="var(--color-primary)" />
+            <span style={{ fontSize: '12px', color: 'var(--color-text-main)', fontWeight: 500 }}>
+              Memuat titik lokasi...
+            </span>
+            <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
+          </div>
+        )}
+
+        {!loading && lokasiTampil.length === 0 && (
           <div
             style={{
               position: 'absolute',
@@ -192,17 +176,16 @@ const PetaSebaranLokasi = ({
           </div>
         )}
 
-        {petaSiap ? (
-          <MapContainer
-            center={mapCenter}
-            zoom={DEFAULT_ZOOM}
-            preferCanvas
-            minZoom={9.2}
-            maxZoom={19}
-            zoomSnap={0.2}
-            style={{ height: '100%', width: '100%', zIndex: 0, filter: 'grayscale(20%) contrast(1.05)' }}
-            scrollWheelZoom={false}
-          >
+        <MapContainer
+          center={mapCenter}
+          zoom={DEFAULT_ZOOM}
+          preferCanvas
+          minZoom={9.2}
+          maxZoom={19}
+          zoomSnap={0.2}
+          style={{ height: '100%', width: '100%', zIndex: 0, filter: 'grayscale(20%) contrast(1.05)' }}
+          scrollWheelZoom={false}
+        >
           <RecenterMap center={mapCenter} />
           {/* FE-45: pinch trackpad (wheel + ctrlKey) mengezoom peta, bukan halaman. */}
           <PetaZoomPinch />
@@ -270,7 +253,7 @@ const PetaSebaranLokasi = ({
             disableClusteringAtZoom={17}
             iconCreateFunction={createClusterCustomIcon}
           >
-            {lokasiTampil.map((item) => (
+            {lokasiTertunda.map((item) => (
               <Marker
                 key={item.id}
                 position={[item.computedLat, item.computedLng]}
@@ -323,24 +306,7 @@ const PetaSebaranLokasi = ({
               </Marker>
             ))}
           </MarkerClusterGroup>
-          </MapContainer>
-        ) : (
-          <div
-            style={{
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '8px',
-              backgroundColor: 'var(--color-bg-main)',
-              color: 'var(--color-text-muted)',
-            }}
-          >
-            <MapPin size={24} color="var(--color-text-muted)" />
-            <span className="text-small">Peta dimuat saat Anda mendekati bagian ini...</span>
-          </div>
-        )}
+        </MapContainer>
       </div>
     </div>
   );
