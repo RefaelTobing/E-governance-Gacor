@@ -10,6 +10,7 @@ import { Button } from '../../../components';
 import { JAKARTA_CENTER } from '../../../config/constants';
 import { getPublicSpaces } from '../../../services/ruangPublikService';
 import { useRuteOsrm } from '../../../hooks/useRuteOsrm';
+import { useGeolocation } from '../../../hooks/useGeolocation';
 import { DEMO_SPACES, getKategoriLabel, normalizeStatusKey } from './RuangPilihanSection';
 import { burstParticles } from '../utils/landingEffects';
 import { JAKARTA_MASK_POSITIONS, JAKARTA_MASK_PATH_OPTIONS } from '../utils/jakartaMask';
@@ -83,9 +84,21 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
   const [spaces, setSpaces] = useState(DEMO_SPACES);
   const [filterCat, setFilterCat] = useState('Semua');
   const [selectedId, setSelectedId] = useState(null);
-  const [userOrigin, setUserOrigin] = useState(null);
   const [mapCenter, setMapCenter] = useState([JAKARTA_CENTER.lat, JAKARTA_CENTER.lng]);
   const [mapZoom, setMapZoom] = useState(12);
+  const pendingLocateRef = useRef(false);
+
+  const {
+    location: geoLocation,
+    error: geoError,
+    isLoading: isGeoLoading,
+    requestLocation,
+  } = useGeolocation();
+
+  const userOrigin = useMemo(() => {
+    if (!Number.isFinite(geoLocation?.lat) || !Number.isFinite(geoLocation?.lng)) return null;
+    return { lat: geoLocation.lat, lng: geoLocation.lng };
+  }, [geoLocation?.lat, geoLocation?.lng]);
 
   useEffect(() => {
     let mounted = true;
@@ -181,25 +194,31 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
     return hitungJarakHaversine(userOrigin.lat, userOrigin.lng, selectedPlace.lat, selectedPlace.lng);
   }, [userOrigin, selectedPlace]);
 
-  const handleSimulateLocation = () => {
+  useEffect(() => {
+    if (!pendingLocateRef.current || isGeoLoading) return;
+
+    if (geoError) {
+      pendingLocateRef.current = false;
+      onToast?.(geoError);
+      return;
+    }
+
+    if (!userOrigin) return;
+    pendingLocateRef.current = false;
+
     const pool = visibleSpaces.length > 0 ? visibleSpaces : spaces;
     if (pool.length === 0) return;
-
-    // Tempatkan titik simulasi ~50m di selatan taman pertama / Taman Menteng
-    const anchor = pool.find((p) => p.nama.toLowerCase().includes('menteng')) || pool[0];
-    const simOrigin = { lat: anchor.lat - 0.00045, lng: anchor.lng + 0.00015 };
 
     let nearest = pool[0];
     let minDist = Infinity;
     pool.forEach((p) => {
-      const d = hitungJarakHaversine(simOrigin.lat, simOrigin.lng, p.lat, p.lng);
+      const d = hitungJarakHaversine(userOrigin.lat, userOrigin.lng, p.lat, p.lng);
       if (d < minDist) {
         minDist = d;
         nearest = p;
       }
     });
 
-    setUserOrigin(simOrigin);
     setSelectedId(nearest.id || nearest.nama);
     setMapCenter([nearest.lat, nearest.lng]);
     setMapZoom(16);
@@ -214,6 +233,11 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
     }
 
     onToast?.(`Lokasimu terdeteksi ${minDist} m dari ${nearest.nama}`);
+  }, [userOrigin, geoError, isGeoLoading, visibleSpaces, spaces, onToast]);
+
+  const handleUseDeviceLocation = () => {
+    pendingLocateRef.current = true;
+    requestLocation();
   };
 
   return (
@@ -221,7 +245,7 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
       <div className="lp-wrap">
         <h2 className="lp-h2 lp-rv">Jelajahi peta ruang publik</h2>
         <p className="lp-lead lp-rv">
-          Peta interaktif OpenStreetMap dengan rute OSRM dan validasi jarak Haversine.
+          Jelajahi sebaran ruang terbuka hijau Jakarta dan perkiraan rute dari lokasi Anda.
         </p>
 
         <div className="lp-filters" style={{ justifyContent: 'space-between' }}>
@@ -243,10 +267,12 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
           <Button
             size="sm"
             variant="primary"
-            onClick={handleSimulateLocation}
+            onClick={handleUseDeviceLocation}
+            disabled={isGeoLoading}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
           >
-            <Navigation size={14} /> Simulasikan Lokasi Saya
+            <Navigation size={14} />{' '}
+            {isGeoLoading ? 'Mencari Lokasi...' : userOrigin ? 'Perbarui Lokasi' : 'Gunakan Lokasi Saya'}
           </Button>
         </div>
 
@@ -317,8 +343,8 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
               </MarkerClusterGroup>
 
               {userOrigin && (
-                <Marker position={[userOrigin.lat, userOrigin.lng]} icon={USER_PIN_ICON}>
-                  <Popup>Lokasi Anda</Popup>
+                <Marker position={[userOrigin.lat, userOrigin.lng]} icon={USER_PIN_ICON} draggable={false}>
+                  <Popup>Lokasi Perangkat Anda</Popup>
                 </Marker>
               )}
 
@@ -333,7 +359,7 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
               <>
                 <h3 style={{ margin: 0, color: 'var(--lp-text)' }}>Pilih satu penanda</h3>
                 <p className="lp-lead" style={{ margin: 0 }}>
-                  Klik pin pada peta OpenStreetMap untuk melihat kondisi fasilitas atau hitung rute OSRM dari lokasi Anda.
+                  Klik penanda pada peta untuk melihat kondisi fasilitas atau perkiraan rute dari lokasi Anda.
                 </p>
               </>
             ) : (
@@ -365,7 +391,7 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
                   <div className="lp-prox-banner">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}>
                       <MapPin size={14} color="#0284C7" />
-                      <span>Jarak Haversine: {haversineDist} meter</span>
+                      <span>Jarak lurus: {haversineDist} meter</span>
                     </div>
 
                     <div
@@ -380,26 +406,26 @@ export const PetaSimulasiSection = ({ focusedSpace, onOpenDetail, onOpenLapor, o
                       {haversineDist <= 100 ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
                       <span>
                         {haversineDist <= 100
-                          ? 'Memenuhi batas Haversine GPS (≤100m)'
-                          : 'Melebihi 100m (Antrean verifikasi petugas)'}
+                          ? 'Berada di area lokasi (≤100 m)'
+                          : 'Di luar area lokasi (akan ditinjau petugas)'}
                       </span>
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--lp-muted)' }}>
                       {osrmLoading ? (
                         <>
-                          <Loader size={13} /> Menghitung rute OSRM...
+                          <Loader size={13} /> Menghitung rute...
                         </>
                       ) : rute ? (
                         <>
                           <Route size={13} color="#0F766E" />
-                          <span>Rute OSRM: {formatOsrmDistance(jarakMeter)}</span>
+                          <span>Jarak tempuh: {formatOsrmDistance(jarakMeter)}</span>
                           <span>·</span>
                           <Clock size={13} color="#0F766E" />
                           <span>{formatOsrmDuration(durasiDetik)}</span>
                         </>
                       ) : osrmError ? (
-                        <span>Rute OSRM tidak tersedia saat ini</span>
+                        <span>Perkiraan rute belum tersedia</span>
                       ) : null}
                     </div>
 

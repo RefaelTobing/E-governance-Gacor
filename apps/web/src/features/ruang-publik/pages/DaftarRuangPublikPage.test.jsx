@@ -37,9 +37,7 @@ vi.mock('../../../hooks/useGeolocation', () => ({
     location: { lat: null, lng: null },
     error: null,
     isLoading: false,
-    isManual: false,
     requestLocation: vi.fn(),
-    setManualLocation: vi.fn(),
   }),
 }));
 

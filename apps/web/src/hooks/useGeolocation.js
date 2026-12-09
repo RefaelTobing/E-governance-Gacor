@@ -7,13 +7,13 @@ const TIDAK_TERSEDIA = 2;
 const HABIS_WAKTU = 3;
 
 const OPSI_AKURASI_TINGGI = { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 };
-const OPSI_AKURASI_JARINGAN = { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 };
-const OPSI_HEMAT = { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 };
+const OPSI_AKURASI_JARINGAN = { enableHighAccuracy: false, timeout: 15000, maximumAge: 0 };
+const OPSI_HEMAT = { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 };
 
 const KUNCI_LOKASI = 'ruangterbuka.lokasi';
 
 const PESAN_IZIN_BLOKIR =
-  'Izin lokasi diblokir untuk halaman ini. Klik ikon gembok di bilah alamat, buka Pengaturan situs, ubah Lokasi jadi Izinkan, lalu muat ulang halaman.';
+  'Akses lokasi ditolak browser atau sistem perangkat. Pastikan izin Lokasi di pengaturan situs browser sudah "Izinkan" dan layanan Lokasi di Windows (Settings > Privacy & security > Location) dalam keadaan aktif.';
 
 const pesanDariKode = (code) => {
   switch (code) {
@@ -28,28 +28,6 @@ const pesanDariKode = (code) => {
   }
 };
 
-// Lokasi terakhir disimpan per tab supaya pin tetap ada saat halaman di-refresh.
-// sessionStorage dipakai, bukan localStorage, agar lokasi tidak melewati penutupan tab.
-const bacaLokasiTersimpan = () => {
-  try {
-    const mentah = sessionStorage.getItem(KUNCI_LOKASI);
-    if (!mentah) return null;
-    const data = JSON.parse(mentah);
-    if (!Number.isFinite(data?.lat) || !Number.isFinite(data?.lng)) return null;
-    return { lat: data.lat, lng: data.lng };
-  } catch {
-    return null;
-  }
-};
-
-const simpanLokasi = (lokasi) => {
-  try {
-    sessionStorage.setItem(KUNCI_LOKASI, JSON.stringify(lokasi));
-  } catch {
-    // Penyimpanan penuh atau diblokir: pin tetap jalan, hanya tidak selamat dari refresh.
-  }
-};
-
 const hapusLokasiTersimpan = () => {
   try {
     sessionStorage.removeItem(KUNCI_LOKASI);
@@ -58,22 +36,10 @@ const hapusLokasiTersimpan = () => {
   }
 };
 
-// Koordinat valid: dua-duanya angka dan berada di rentang bumi.
-const koordinatValid = (lat, lng) =>
-  Number.isFinite(lat) &&
-  Number.isFinite(lng) &&
-  lat >= -90 &&
-  lat <= 90 &&
-  lng >= -180 &&
-  lng <= 180;
-
 export const useGeolocation = () => {
-  const [location, setLocation] = useState(() => bacaLokasiTersimpan() ?? { lat: null, lng: null });
+  const [location, setLocation] = useState({ lat: null, lng: null });
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
-  // true bila koordinat diisi manual oleh pengguna (fallback), bukan hasil GPS.
-  // Dipakai untuk labeling jujur di UI ("ditandai manual" vs GPS).
-  const [isManual, setIsManual] = useState(false);
 
   // Setiap kali lokasi dibaca, nomor urut ini bertambah. Hasil dari permintaan
   // lama yang sampai belakangan dibuang supaya tidak menimpa hasil yang lebih baru.
@@ -85,10 +51,7 @@ export const useGeolocation = () => {
 
     const selesai = (lat, lng) => {
       if (!masihBerlaku()) return;
-      const koordinat = { lat, lng };
-      setLocation(koordinat);
-      simpanLokasi(koordinat);
-      setIsManual(false);
+      setLocation({ lat, lng });
       if (!senyap) {
         setError(null);
         setIsLoading(false);
@@ -99,13 +62,12 @@ export const useGeolocation = () => {
       console.warn('[useGeolocation] kode:', err.code, 'pesan:', err.message);
       if (!masihBerlaku()) return;
 
-      // Mode GPS high-accuracy sering gagal di laptop tanpa GPS; fallback ke
-      // perkiraan berbasis jaringan sebelum menyatakan gagal.
       if (!sudahCobaUlang && (err.code === TIDAK_TERSEDIA || err.code === HABIS_WAKTU)) {
         baca(OPSI_AKURASI_JARINGAN, senyap, true);
         return;
       }
 
+      setLocation({ lat: null, lng: null });
       if (senyap) return;
       setIsLoading(false);
       setError(pesanDariKode(err.code));
@@ -118,10 +80,10 @@ export const useGeolocation = () => {
     );
   }, []);
 
-  // Saat halaman dibuka ulang, baca lagi lokasi terkini tanpa menampilkan prompt:
-  // hanya dijalankan kalau izin sudah "granted", jadi pengunjung yang belum
-  // pernah mengizinkan tidak dimintai lokasi begitu halaman dimuat.
+  // Saat halaman dibuka ulang, bersihkan cache lama dan baca lokasi terkini
+  // secara langsung bila izin sudah "granted" (tanpa prompt otomatis).
   useEffect(() => {
+    hapusLokasiTersimpan();
     if (!navigator.geolocation || !window.isSecureContext || !navigator.permissions?.query) return;
 
     navigator.permissions.query({ name: 'geolocation' })
@@ -147,32 +109,7 @@ export const useGeolocation = () => {
     baca(OPSI_AKURASI_TINGGI, false, false);
   }, [baca]);
 
-  // FE-07: fallback lokasi manual saat GPS ditolak/gagal — pengguna menandai
-  // titiknya sendiri di peta. Koordinat mengalir lewat state `location` yang
-  // sama, jadi perhitungan jarak & marker tetap konsisten.
-  const setManualLocation = useCallback((lat, lng) => {
-    if (!koordinatValid(lat, lng)) return;
-    const koordinat = { lat, lng };
-    // Batalkan permintaan GPS yang mungkin masih berjalan agar tidak menimpa.
-    nomorPermintaan.current += 1;
-    setLocation(koordinat);
-    simpanLokasi(koordinat);
-    setIsManual(true);
-    setError(null);
-    setIsLoading(false);
-  }, []);
-
-  // Hapus lokasi (GPS/manual): kembali ke titik acuan pusat kota di konsumer.
-  const clearLocation = useCallback(() => {
-    nomorPermintaan.current += 1;
-    setLocation({ lat: null, lng: null });
-    hapusLokasiTersimpan();
-    setIsManual(false);
-    setError(null);
-    setIsLoading(false);
-  }, []);
-
-  return { location, isManual, error, isLoading, requestLocation, setManualLocation, clearLocation };
+  return { location, error, isLoading, requestLocation };
 };
 
 export default useGeolocation;

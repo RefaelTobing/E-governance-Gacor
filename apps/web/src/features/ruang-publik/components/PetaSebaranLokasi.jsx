@@ -1,6 +1,6 @@
 import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapContainer, TileLayer, Marker, Popup, Polygon, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Polygon, useMap } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import { MapPin, Loader } from 'lucide-react';
 import L from 'leaflet';
@@ -32,14 +32,6 @@ const RecenterMap = ({ center }) => {
   return null;
 };
 
-// FE-07: Handler klik peta untuk menandai lokasi manual (fallback GPS).
-const PetaKlikHandler = ({ onPilih }) => {
-  useMapEvents({
-    click: (e) => onPilih && onPilih(e.latlng.lat, e.latlng.lng),
-  });
-  return null;
-};
-
 // Satu ikon dipakai bersama seluruh marker. Membuat divIcon baru per marker
 // pada setiap render membuang CPU saat filter berubah.
 const IKON_RUANG = createCustomIcon('#0F766E');
@@ -57,13 +49,11 @@ const TINGGI_PETA = 'clamp(420px, 55vh, 620px)';
  * @param {Array} items - Hasil filter halaman induk (pencarian, kategori, wilayah, radius)
  * @param {boolean} loading - Daftar masih dimuat
  * @param {{lat: number|null, lng: number|null}} userLocation - Lokasi hasil geolokasi user
- * @param {Function} [onSetManualLocation] - Callback saat pengguna menandai lokasi manual di peta (FE-07)
  */
 const PetaSebaranLokasi = ({
   items = [],
   loading = false,
   userLocation = { lat: null, lng: null },
-  onSetManualLocation,
 }) => {
   const navigate = useNavigate();
   const hasUserLocation = Number.isFinite(userLocation?.lat) && Number.isFinite(userLocation?.lng);
@@ -95,35 +85,6 @@ const PetaSebaranLokasi = ({
   return (
     <div style={{ position: 'relative', width: '100%' }}>
       <div style={{ position: 'relative', height: TINGGI_PETA, width: '100%' }}>
-        {onSetManualLocation && (
-          <div
-            style={{
-              position: 'absolute',
-              left: '12px',
-              bottom: '12px',
-              zIndex: 400,
-              backgroundColor: 'var(--color-surface)',
-              border: '1px solid var(--color-border)',
-              padding: '6px 10px',
-              borderRadius: 'var(--radius-md)',
-              boxShadow: '0 2px 8px rgba(15,23,42,0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '11px',
-              color: 'var(--color-text-main)',
-              pointerEvents: 'none',
-            }}
-          >
-            <MapPin size={12} color="var(--color-primary)" />
-            <span>
-              {hasUserLocation
-                ? 'Geser pin biru atau klik peta untuk ubah lokasi Anda.'
-                : 'Klik di peta untuk menandai lokasi Anda secara manual.'}
-            </span>
-          </div>
-        )}
-
         {loading && (
           <div
             style={{
@@ -189,7 +150,6 @@ const PetaSebaranLokasi = ({
           <RecenterMap center={mapCenter} />
           {/* FE-45: pinch trackpad (wheel + ctrlKey) mengezoom peta, bukan halaman. */}
           <PetaZoomPinch />
-          {onSetManualLocation && <PetaKlikHandler onPilih={onSetManualLocation} />}
 
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -209,14 +169,7 @@ const PetaSebaranLokasi = ({
           {userCoords && (
             <Marker
               position={userCoords}
-              draggable={Boolean(onSetManualLocation)}
-              eventHandlers={{
-                dragend: (e) => {
-                  if (!onSetManualLocation) return;
-                  const pos = e.target.getLatLng();
-                  onSetManualLocation(pos.lat, pos.lng);
-                },
-              }}
+              draggable={false}
               icon={L.divIcon({
                 className: '',
                 html: `<div style="
@@ -225,7 +178,7 @@ const PetaSebaranLokasi = ({
                   border: 3px solid white;
                   border-radius: 50%;
                   box-shadow: 0 0 0 4px rgba(59,130,246,0.3);
-                  cursor: ${onSetManualLocation ? 'grab' : 'default'};
+                  cursor: default;
                 "></div>`,
                 iconSize: [16, 16],
                 iconAnchor: [8, 8],
@@ -233,12 +186,7 @@ const PetaSebaranLokasi = ({
             >
               <Popup>
                 <div style={{ fontSize: '12px' }}>
-                  <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><MapPin size={12} /> Lokasi Anda</strong>
-                  {onSetManualLocation && (
-                    <p style={{ margin: '4px 0 0', color: 'var(--color-text-muted)', fontSize: '11px' }}>
-                      Geser pin atau klik peta untuk memindahkan lokasi acuan.
-                    </p>
-                  )}
+                  <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><MapPin size={12} /> Lokasi Perangkat Anda</strong>
                 </div>
               </Popup>
             </Marker>
