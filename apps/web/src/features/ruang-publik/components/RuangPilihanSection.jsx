@@ -454,7 +454,7 @@ export const RuangPilihanSection = ({ onOpenDetail, onOpenLapor, onToast }) => {
                   >
                     <div className="lp-place-img">
                       {space.image ? (
-                        <img src={space.image} alt={space.nama} loading="lazy" />
+                        <img src={space.image} alt={space.nama} loading="lazy" decoding="async" />
                       ) : (
                         <ParkSvgArt index={idx} />
                       )}

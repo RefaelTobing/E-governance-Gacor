@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { lazy, useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate, useLocation, useSearchParams, Link } from 'react-router-dom';
 import {
   Trees,
@@ -24,10 +24,7 @@ import {
   Heart,
   Check
 } from 'lucide-react';
-import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { Button, Card, CardBody, StatusBadge, EmptyState, Skeleton, Modal, PetaZoomPinch, SelectDropdown } from '../../../components';
+import { Button, Card, CardBody, StatusBadge, EmptyState, Skeleton, Modal, SelectDropdown, LazyViewport } from '../../../components';
 import { getPublicSpaceDetail, likeFotoGaleri, unlikeFotoGaleri } from '../../../services/ruangPublikService';
 import FotoRuangPlaceholder from '../components/FotoRuangPlaceholder';
 import { getSpaceReports, flagReport } from '../../../services/laporanService';
@@ -36,9 +33,7 @@ import { useProfil } from '../../../context/ProfilContext';
 import { useGeolocation } from '../../../hooks/useGeolocation';
 import { useRuteOsrm } from '../../../hooks/useRuteOsrm';
 
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
-import markerIcon from 'leaflet/dist/images/marker-icon.png';
-import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+const PetaDetailRuang = lazy(() => import('../components/PetaDetailRuang'));
 
 // Tombol panah galeri (FE-47). Dipakai di baris kontrol galeri.
 const GAYA_TOMBOL_PANAH = {
@@ -86,48 +81,12 @@ const TombolLikeFoto = ({ likeCount = 0, likedByMe = false, onClick, ukuran = 'k
   );
 };
 
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: markerIcon2x,
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
-});
-
-const createCustomIcon = (color = '#0F766E') =>
-  L.divIcon({
-    className: '',
-    html: `
-      <div style="
-        background-color: ${color};
-        width: 32px;
-        height: 32px;
-        border-radius: 50% 50% 50% 0;
-        transform: rotate(-45deg);
-        border: 3px solid white;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-      "></div>
-    `,
-    iconSize: [32, 32],
-    iconAnchor: [16, 32],
-    popupAnchor: [0, -36],
-  });
-
 // Section "Pembaruan Partisipasi Warga": hanya laporan tayang (STATUS_TAYANG backend).
 const FILTER_STATUS_LAPORAN = ['diverifikasi', 'dalam_penanganan', 'selesai'];
 // FE-62: daftar fasilitas & laporan menampilkan 3 item dulu, sisanya lewat
 // tombol "Tampilkan Semua" agar section tidak memanjang.
 const AWAL_FASILITAS = 3;
 const AWAL_LAPORAN = 3;
-
-// Bungkus peta agar menampilkan seluruh rute (asal + tujuan) setelah rute dihitung.
-const FitBounds = ({ positions }) => {
-  const map = useMap();
-  useEffect(() => {
-    if (!positions || positions.length < 2) return;
-    map.fitBounds(L.latLngBounds(positions), { padding: [40, 40] });
-  }, [positions, map]);
-  return null;
-};
 
 const OPSI_STATUS_LAPORAN = [
   ['semua', 'Semua'],
@@ -621,40 +580,18 @@ export const DetailRuangPublikPage = () => {
                     )}
                   </div>
                   <div style={{ height: '400px', width: '100%', borderRadius: 'var(--radius-md)', overflow: 'hidden', zIndex: 1, position: 'relative' }}>
-                    <MapContainer
-                      center={centerCoords}
-                      zoom={15}
-                      style={{ height: '100%', width: '100%', filter: 'grayscale(20%) contrast(1.05)' }}
-                      scrollWheelZoom={false}
-                    >
-                      <TileLayer
-                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                      />
-                      {/* FE-45: pinch trackpad (wheel + ctrlKey) mengezoom peta, bukan halaman. */}
-                      <PetaZoomPinch />
-                      {rute && (
-                        <Polyline positions={rute} pathOptions={{ color: '#0F766E', weight: 4, opacity: 0.85 }} />
-                      )}
-                      {adaLokasiUser && (
-                        <Marker position={[lokasiUser.lat, lokasiUser.lng]} icon={createCustomIcon('#2563EB')}>
-                          <Popup>
-                            <div style={{ padding: '4px' }}>
-                              <strong style={{ fontSize: '14px' }}>Lokasi Anda</strong>
-                            </div>
-                          </Popup>
-                        </Marker>
-                      )}
-                      <Marker position={centerCoords} icon={createCustomIcon()}>
-                        <Popup>
-                          <div style={{ padding: '4px' }}>
-                            <strong style={{ fontSize: '14px', display: 'block', marginBottom: '4px' }}>{detail.nama}</strong>
-                            <p style={{ fontSize: '12px', color: 'var(--color-text-muted)', margin: 0 }}>{detail.alamat}</p>
-                          </div>
-                        </Popup>
-                      </Marker>
-                      {rute && <FitBounds positions={rute} />}
-                    </MapContainer>
+                    <LazyViewport height="400px">
+                      <div style={{ height: '400px', width: '100%' }}>
+                        <PetaDetailRuang
+                          centerCoords={centerCoords}
+                          rute={rute}
+                          adaLokasiUser={adaLokasiUser}
+                          lokasiUser={lokasiUser}
+                          nama={detail.nama}
+                          alamat={detail.alamat}
+                        />
+                      </div>
+                    </LazyViewport>
                   </div>
                 </>
                 )}

@@ -1,12 +1,13 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ErrorBoundary, ScrollToAtas, Spinner } from './components';
 import PublicLayout from './layouts/PublicLayout';
-import AdminLayout from './layouts/AdminLayout';
-import AkunLayout from './layouts/AkunLayout';
 import RequireAuth from './routes/RequireAuth';
 import RequireAdmin from './routes/RequireAdmin';
 import { routes } from './routes/route-config';
+
+const AdminLayout = lazy(() => import('./layouts/AdminLayout'));
+const AkunLayout = lazy(() => import('./layouts/AkunLayout'));
 
 // Semua halaman di-load otomatis dari route-config (satu sumber kebenaran,
 // CONVENTIONS.md §1.1). Vite men-split tiap halaman jadi chunk sendiri.

@@ -1,40 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { lazy, useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { MapPin, Camera, CheckCircle2, Send, Info, Trash2, Tag } from 'lucide-react';
-import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { Button, Card, CardBody, StatusBadge, Skeleton } from '../../../components';
+import { Button, Card, CardBody, StatusBadge, Skeleton, LazyViewport } from '../../../components';
 import { getPublicSpaceDetail } from '../../../services/ruangPublikService';
 import { createReport, uploadFoto } from '../../../services/laporanService';
 import { useAuth } from '../../../context/AuthContext';
 import { StatusHasilSubmit } from '../components/StatusHasilSubmit';
 import { FAKE_GPS_THRESHOLD_M } from '../../../config/constants';
 
-const createPrecisionIcon = () =>
-  L.divIcon({
-    className: '',
-    html: `
-      <div style="
-        background-color: #0F766E;
-        width: 32px;
-        height: 32px;
-        border-radius: 50% 50% 50% 0;
-        transform: rotate(-45deg);
-        border: 3px solid white;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-      "></div>
-    `,
-    iconSize: [32, 32],
-    iconAnchor: [16, 32],
-  });
-
-const PetaKlikHandler = ({ onPick }) => {
-  useMapEvents({
-    click: (e) => onPick({ lat: e.latlng.lat, lng: e.latlng.lng }),
-  });
-  return null;
-};
+const PetaPilihLokasi = lazy(() => import('../components/PetaPilihLokasi'));
 
 const getFacilityCoords = (facility) => {
   const lat = Number.parseFloat(facility?.latitude ?? facility?.koordinat?.lat);
@@ -655,29 +629,14 @@ export const FormLaporPage = () => {
                <div style={{ border: '1px solid var(--color-border)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
                  {selectedLocation ? (
                    <div style={{ height: '260px', width: '100%', position: 'relative', zIndex: 1 }}>
-                     <MapContainer
-                       center={[selectedLocation.lat, selectedLocation.lng]}
-                       zoom={17}
-                       style={{ height: '100%', width: '100%' }}
-                       scrollWheelZoom
-                     >
-                       <TileLayer
-                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                       />
-                       <PetaKlikHandler onPick={setSelectedLocation} />
-                       <Marker
-                         position={[selectedLocation.lat, selectedLocation.lng]}
-                         icon={createPrecisionIcon()}
-                         draggable
-                         eventHandlers={{
-                           dragend: (event) => {
-                             const position = event.target.getLatLng();
-                             setSelectedLocation({ lat: position.lat, lng: position.lng });
-                           },
-                         }}
-                       />
-                     </MapContainer>
+                     <LazyViewport height="260px">
+                       <div style={{ height: '260px', width: '100%' }}>
+                         <PetaPilihLokasi
+                           selectedLocation={selectedLocation}
+                           onChangeLocation={setSelectedLocation}
+                         />
+                       </div>
+                     </LazyViewport>
                    </div>
                  ) : (
                    <div style={{ height: '160px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', backgroundColor: 'var(--color-bg-main)', color: 'var(--color-text-muted)' }}>

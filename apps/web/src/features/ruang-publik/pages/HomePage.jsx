@@ -1,24 +1,27 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { LazyViewport } from '../../../components';
 import '../styles/landingPage.css';
 
 import HeroSection from '../components/HeroSection';
 import StatistikSection from '../components/StatistikSection';
 import MarqueeSection from '../components/MarqueeSection';
-import AlurStorytellingSection from '../components/AlurStorytellingSection';
-import CekFasilitasSection from '../components/CekFasilitasSection';
-import RuangPilihanSection from '../components/RuangPilihanSection';
-import PetaSimulasiSection from '../components/PetaSimulasiSection';
-import FiturDemoSection from '../components/FiturDemoSection';
-import FaqSection from '../components/FaqSection';
-import CtaSimulasiSection from '../components/CtaSimulasiSection';
-import ModalDetailRuang from '../components/ModalDetailRuang';
-import ModalSimulasiLapor from '../components/ModalSimulasiLapor';
+
+const AlurStorytellingSection = lazy(() => import('../components/AlurStorytellingSection'));
+const CekFasilitasSection = lazy(() => import('../components/CekFasilitasSection'));
+const RuangPilihanSection = lazy(() => import('../components/RuangPilihanSection'));
+const PetaSimulasiSection = lazy(() => import('../components/PetaSimulasiSection'));
+const FiturDemoSection = lazy(() => import('../components/FiturDemoSection'));
+const FaqSection = lazy(() => import('../components/FaqSection'));
+const CtaSimulasiSection = lazy(() => import('../components/CtaSimulasiSection'));
+const ModalDetailRuang = lazy(() => import('../components/ModalDetailRuang'));
+const ModalSimulasiLapor = lazy(() => import('../components/ModalSimulasiLapor'));
 
 export const HomePage = () => {
   const location = useLocation();
   const rootRef = useRef(null);
   const progressRef = useRef(null);
+  const petaAnchorRef = useRef(null);
   const [detailSpace, setDetailSpace] = useState(null);
   const [focusedMapSpace, setFocusedMapSpace] = useState(null);
   const [simulasiOpen, setSimulasiOpen] = useState(false);
@@ -113,11 +116,10 @@ export const HomePage = () => {
     };
   }, []);
 
-  // Scroll-reveal (.lp-rv) via IntersectionObserver
+  // Scroll-reveal (.lp-rv) via IntersectionObserver + MutationObserver untuk section lazy
   useEffect(() => {
     const root = rootRef.current;
     if (!root || typeof IntersectionObserver === 'undefined') return undefined;
-    const els = Array.from(root.querySelectorAll('.lp-rv'));
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -129,11 +131,23 @@ export const HomePage = () => {
       },
       { threshold: 0.15 }
     );
-    els.forEach((el, i) => {
-      el.style.transitionDelay = `${(i % 4) * 80}ms`;
-      io.observe(el);
-    });
-    return () => io.disconnect();
+
+    const amatiElemen = () => {
+      root.querySelectorAll('.lp-rv:not(.in):not([data-rv-watched])').forEach((el, i) => {
+        el.dataset.rvWatched = '1';
+        el.style.transitionDelay = `${(i % 4) * 80}ms`;
+        io.observe(el);
+      });
+    };
+
+    amatiElemen();
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(amatiElemen) : null;
+    if (mo) mo.observe(root, { childList: true, subtree: true });
+
+    return () => {
+      io.disconnect();
+      if (mo) mo.disconnect();
+    };
   }, []);
 
   // Efek desktop interaktif: cursor ring, 3D tilt kartu, tombol magnetik, dan parallax layer CTA
@@ -254,54 +268,78 @@ export const HomePage = () => {
       />
 
       {/* Seksi 4: Alur Partisipasi Warga */}
-      <AlurStorytellingSection />
+      <LazyViewport height="420px">
+        <AlurStorytellingSection />
+      </LazyViewport>
 
       {/* Seksi 5: Cek Kondisi Fasilitas */}
-      <CekFasilitasSection />
+      <LazyViewport height="380px">
+        <CekFasilitasSection />
+      </LazyViewport>
 
       {/* Seksi 6: Ruang Publik Pilihan (Horizontal Sticky Track) */}
-      <RuangPilihanSection
-        onOpenDetail={(space) => setDetailSpace(space)}
-        onOpenLapor={(space) => handleOpenSimulasi(space)}
-        onToast={showToast}
-      />
+      <LazyViewport height="520px">
+        <RuangPilihanSection
+          onOpenDetail={(space) => setDetailSpace(space)}
+          onOpenLapor={(space) => handleOpenSimulasi(space)}
+          onToast={showToast}
+        />
+      </LazyViewport>
 
       {/* Seksi 7: Peta Interaktif & Simulasi Haversine */}
-      <PetaSimulasiSection
-        focusedSpace={focusedMapSpace}
-        onOpenDetail={(space) => setDetailSpace(space)}
-        onOpenLapor={(space) => handleOpenSimulasi(space)}
-        onToast={showToast}
-      />
+      <div ref={petaAnchorRef}>
+        <LazyViewport height="560px">
+          <PetaSimulasiSection
+            focusedSpace={focusedMapSpace}
+            onOpenDetail={(space) => setDetailSpace(space)}
+            onOpenLapor={(space) => handleOpenSimulasi(space)}
+            onToast={showToast}
+          />
+        </LazyViewport>
+      </div>
 
       {/* Seksi 8: Fitur Utama Platform */}
-      <FiturDemoSection onToast={showToast} />
+      <LazyViewport height="420px">
+        <FiturDemoSection onToast={showToast} />
+      </LazyViewport>
 
       {/* Seksi 9: FAQ Interaktif */}
-      <FaqSection onToast={showToast} />
+      <LazyViewport height="380px">
+        <FaqSection onToast={showToast} />
+      </LazyViewport>
 
       {/* Seksi 10: Banner CTA */}
-      <CtaSimulasiSection onOpenSimulasi={() => handleOpenSimulasi(null)} />
+      <LazyViewport height="300px">
+        <CtaSimulasiSection onOpenSimulasi={() => handleOpenSimulasi(null)} />
+      </LazyViewport>
 
-      {/* Modals */}
-      <ModalDetailRuang
-        isOpen={!!detailSpace}
-        space={detailSpace}
-        onClose={() => setDetailSpace(null)}
-        onOpenLapor={(space) => handleOpenSimulasi(space)}
-        onShowOnMap={(space) => {
-          setFocusedMapSpace({ ...space, _ts: Date.now() });
-          const petaEl = document.getElementById('peta');
-          if (petaEl) petaEl.scrollIntoView({ behavior: 'smooth' });
-        }}
-      />
+      {/* Modals (hanya diunduh saat dibuka) */}
+      {detailSpace && (
+        <Suspense fallback={null}>
+          <ModalDetailRuang
+            isOpen={!!detailSpace}
+            space={detailSpace}
+            onClose={() => setDetailSpace(null)}
+            onOpenLapor={(space) => handleOpenSimulasi(space)}
+            onShowOnMap={(space) => {
+              setFocusedMapSpace({ ...space, _ts: Date.now() });
+              const petaEl = document.getElementById('peta') || petaAnchorRef.current;
+              if (petaEl) petaEl.scrollIntoView({ behavior: 'smooth' });
+            }}
+          />
+        </Suspense>
+      )}
 
-      <ModalSimulasiLapor
-        isOpen={simulasiOpen}
-        initialSpace={simulasiSpace}
-        onClose={() => setSimulasiOpen(false)}
-        onToast={showToast}
-      />
+      {simulasiOpen && (
+        <Suspense fallback={null}>
+          <ModalSimulasiLapor
+            isOpen={simulasiOpen}
+            initialSpace={simulasiSpace}
+            onClose={() => setSimulasiOpen(false)}
+            onToast={showToast}
+          />
+        </Suspense>
+      )}
 
       {toast && (
         <div className="lp-toast" role="status" aria-live="polite">

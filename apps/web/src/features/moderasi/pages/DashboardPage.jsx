@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { lazy, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Calendar,
@@ -12,10 +12,11 @@ import {
   Droplets
 } from 'lucide-react';
 import { MOCK_DASHBOARD_STATS } from '../../../data/mockData';
-import { Button, Card, CardBody, StatusBadge, SearchInput, EmptyState, Skeleton } from '../../../components';
+import { Button, Card, CardBody, StatusBadge, SearchInput, EmptyState, Skeleton, LazyViewport } from '../../../components';
 import { getAdminReports, getDashboardStats, getKategoriStats } from '../../../services/laporanService';
 import { riwayatSync } from '../../../services/syncService';
-import PetaDashboardAdmin from '../components/PetaDashboardAdmin';
+
+const PetaDashboardAdmin = lazy(() => import('../components/PetaDashboardAdmin'));
 
 const IKON_KATEGORI = {
   'Lampu Mati / Penerangan': Lightbulb,
@@ -223,7 +224,9 @@ export const DashboardPage = () => {
               </div>
             </div>
 
-            <PetaDashboardAdmin />
+            <LazyViewport height="320px">
+              <PetaDashboardAdmin />
+            </LazyViewport>
           </CardBody>
         </Card>
 
