@@ -72,6 +72,9 @@ export const Modal = ({
         style={{
           width: '100%',
           maxWidth,
+          height: 'auto',
+          maxHeight: 'calc(100vh - 32px)',
+          overflowY: 'auto',
           padding: 'var(--space-xl)',
           boxShadow: 'var(--shadow-lg)',
           ...panelStyle,

@@ -41,12 +41,6 @@ const formatWaktu = (iso) => {
   return `${tanggal} · ${jam} WIB`;
 };
 
-// Gabungkan daftar label jadi kalimat: "A", "A dan B", "A, B, dan C".
-const gabungDaftar = (daftar) =>
-  daftar.length <= 1
-    ? (daftar[0] ?? '')
-    : `${daftar.slice(0, -1).join(', ')} dan ${daftar[daftar.length - 1]}`;
-
 // Warna garis timeline mengikuti status tiap entri.
 const warnaTimeline = (status) => {
   const s = (status || '').toUpperCase();
@@ -400,10 +394,12 @@ export const DetailModerasiPage = () => {
           {/* Action Box Petugas */}
           <Card style={{ marginBottom: 'var(--space-xl)' }}>
             <CardBody>
-              <h3 className="h3" style={{ fontSize: '18px', marginBottom: '8px' }}>
+              <h3 className="h3" style={{ fontSize: '18px', marginBottom: '6px' }}>
                 Tindakan Petugas
               </h3>
-              <p className="text-caption" style={{ marginBottom: '16px' }}>Perbarui status siklus laporan berdasarkan kondisi riil di lapangan.</p>
+              <p className="text-caption" style={{ color: 'var(--color-text-muted)', marginBottom: '16px' }}>
+                Tambahkan catatan bila perlu, lalu pilih tindakan.
+              </p>
 
               <div className="form-group" style={{ marginBottom: '16px' }}>
                 <label className="form-label" htmlFor="catatan-petugas">Catatan Petugas (opsional)</label>
@@ -424,7 +420,7 @@ export const DetailModerasiPage = () => {
                 </div>
               )}
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {/* Setujui ditaruh paling atas: aksi utama pada laporan belum tayang (FE-25A). */}
                 <Button
                   variant="primary"
@@ -436,27 +432,19 @@ export const DetailModerasiPage = () => {
                   <CheckCircle2 size={16} /> Setujui Laporan
                 </Button>
 
-                {/* Opsi aktif: tahap yang sedang berjalan (highlight) */}
-                <div style={{
-                  border: `1px solid ${currentStatus === 'dalam_penanganan' ? 'var(--color-warning)' : 'var(--color-border)'}`,
-                  backgroundColor: currentStatus === 'dalam_penanganan' ? 'var(--color-warning-light)' : 'var(--color-bg-main)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '12px',
-                }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <strong className="text-small">Tandai Dalam Penanganan</strong>
-                    {currentStatus === 'dalam_penanganan' && <span className="badge badge-warning">Status Aktif</span>}
-                  </div>
-                  <Button
-                    variant="secondary"
-                    fullWidth
-                    disabled={isSubmitting || isRejecting || !bolehDalamPenanganan}
-                    onClick={() => handleUpdateStatus('dalam_penanganan')}
-                    style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
-                  >
-                    <Wrench size={16} /> Sedang Dikerjakan Petugas
-                  </Button>
-                </div>
+                <Button
+                  variant="outline"
+                  fullWidth
+                  disabled={isSubmitting || isRejecting || !bolehDalamPenanganan}
+                  onClick={() => handleUpdateStatus('dalam_penanganan')}
+                  style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                >
+                  <Wrench size={16} />
+                  <span>Tandai Dalam Penanganan</span>
+                  {currentStatus === 'dalam_penanganan' && (
+                    <span className="badge badge-warning" style={{ marginLeft: '4px' }}>Aktif</span>
+                  )}
+                </Button>
 
                 <Button
                   variant="outline"
@@ -467,20 +455,22 @@ export const DetailModerasiPage = () => {
                 >
                   <CheckCircle2 size={16} /> Tandai Selesai
                 </Button>
-                <Button
-                  variant="danger"
-                  fullWidth
-                  disabled={isSubmitting || isRejecting || !bolehTolak}
-                  onClick={bukaDialogTolak}
-                  style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
-                >
-                  <XCircle size={16} /> Tolak Laporan (Spam / Tidak Sesuai)
-                </Button>
+
+                <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: '10px', marginTop: '2px' }}>
+                  <Button
+                    variant="danger"
+                    fullWidth
+                    disabled={isSubmitting || isRejecting || !bolehTolak}
+                    onClick={bukaDialogTolak}
+                    style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                  >
+                    <XCircle size={16} /> Tolak Laporan
+                  </Button>
+                </div>
 
                 {tindakanNonaktif.length > 0 && (
-                  <p className="text-caption" style={{ margin: 0 }}>
-                    Status saat ini: <strong>{LABEL_STATUS_LAPORAN[currentStatus] || currentStatus}</strong>. Tombol{' '}
-                    {gabungDaftar(tindakanNonaktif)} dinonaktifkan karena backend menolak transisi dari status ini.
+                  <p className="text-caption" style={{ margin: '2px 0 0', color: 'var(--color-text-muted)' }}>
+                    Status saat ini: <strong>{LABEL_STATUS_LAPORAN[currentStatus] || currentStatus}</strong>. Sebagian tindakan tidak tersedia pada tahap ini.
                   </p>
                 )}
               </div>
