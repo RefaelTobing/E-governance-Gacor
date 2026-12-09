@@ -28,7 +28,7 @@ export const ModalSimulasiLapor = ({ isOpen, initialSpace, onClose, onToast }) =
     setExifState('scanning');
     setTimeout(() => {
       setExifState('done');
-      onToast?.('Metadata GPS foto terverifikasi valid!');
+      onToast?.('Lokasi foto sesuai dengan area taman!');
     }, 450);
   };
 
@@ -67,7 +67,7 @@ export const ModalSimulasiLapor = ({ isOpen, initialSpace, onClose, onToast }) =
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <p style={{ margin: 0, fontSize: '12px', color: 'var(--lp-muted)' }}>
-              Simulasi validasi lokasi. Tidak ada data yang dikirim ke server.
+              Ini hanya simulasi. Tidak ada data yang dikirim.
             </p>
 
             <label style={{ fontSize: '14px', fontWeight: 600 }}>
@@ -135,13 +135,13 @@ export const ModalSimulasiLapor = ({ isOpen, initialSpace, onClose, onToast }) =
               <div>
                 <div>
                   {isWithinRadius
-                    ? `Validasi Lokasi: Terverifikasi (${distance} m)`
-                    : `Validasi Lokasi: Di Luar Batas (${distance} m)`}
+                    ? `Berada di area lokasi (${distance} m)`
+                    : `Di luar area lokasi (${distance} m)`}
                 </div>
                 <div style={{ fontSize: '11px', fontWeight: 400, opacity: 0.9 }}>
                   {isWithinRadius
-                    ? 'Dalam radius ≤100m. Laporan langsung tayang tanpa moderasi manual.'
-                    : 'Melebihi 100m. Laporan masuk antrean verifikasi manual petugas.'}
+                    ? 'Anda berada di dekat lokasi, laporan bisa langsung tayang.'
+                    : 'Lokasi agak jauh, laporan akan ditinjau petugas lebih dulu.'}
                 </div>
               </div>
             </div>
@@ -152,7 +152,7 @@ export const ModalSimulasiLapor = ({ isOpen, initialSpace, onClose, onToast }) =
               </span>
               <b>Klik untuk simulasi unggah foto bukti</b>
               <div style={{ fontSize: '11px', marginTop: '2px', opacity: 0.85 }}>
-                Simulasi auto-ekstrak metadata GPS EXIF kamera
+                Coba unggah foto untuk mengecek lokasi
               </div>
             </button>
 
@@ -168,15 +168,15 @@ export const ModalSimulasiLapor = ({ isOpen, initialSpace, onClose, onToast }) =
               >
                 {exifState === 'scanning' ? (
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <Loader size={14} /> Memindai metadata EXIF & koordinat GPS foto...
+                    <Loader size={14} /> Memeriksa informasi lokasi foto...
                   </span>
                 ) : (
                   <>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, color: '#047857' }}>
-                      <CheckCircle2 size={14} /> Metadata EXIF GPS Valid
+                      <CheckCircle2 size={14} /> Lokasi foto terdeteksi
                     </div>
                     <div style={{ color: 'var(--lp-muted)', fontSize: '11px', marginTop: '2px' }}>
-                      Kamera: Ponsel Cerdas · Koordinat: -6.1984, 106.8326 · Selisih Jarak: 14 m · Anti-Fake GPS: PASS
+                      Foto diambil di sekitar area Taman Menteng (±14 m).
                     </div>
                   </>
                 )}

@@ -2,8 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import { Database, Ruler, ShieldCheck, CheckCircle2, Map } from 'lucide-react';
 
 const MARQUEE_ITEMS = [
-  { text: 'Data resmi Satu Data Jakarta', Icon: Database },
-  { text: 'Validasi lokasi 100 meter', Icon: Ruler },
+  { text: 'Data resmi ruang terbuka Jakarta', Icon: Database },
+  { text: 'Laporan cepat dari lokasi', Icon: Ruler },
   { text: 'Laporan bisa anonim', Icon: ShieldCheck },
   { text: 'Status transparan', Icon: CheckCircle2 },
   { text: 'Peta interaktif', Icon: Map },
@@ -60,9 +60,9 @@ export const MarqueeSection = ({ onOpenSimulasi, onToast }) => {
   }, []);
 
   const handlePillClick = (text) => {
-    if (text.includes('100 meter')) {
+    if (text.includes('Laporan cepat')) {
       onOpenSimulasi?.();
-      onToast?.('Membuka simulasi radius validasi 100 meter');
+      onToast?.('Membuka simulasi kirim laporan');
     } else if (text.includes('anonim')) {
       onOpenSimulasi?.();
       onToast?.('Pelaporan warga mendukung mode anonim');

@@ -18,7 +18,7 @@ const FAQ_ITEMS = [
     id: 'verifikasi',
     tag: 'validasi',
     q: 'Bagaimana laporan diverifikasi?',
-    a: 'Sistem membandingkan lokasi peramban dan foto dengan titik ruang publik. Laporan di luar 100 meter ditinjau petugas.',
+    a: 'Laporan yang dikirim langsung dari sekitar lokasi akan segera tayang. Jika dikirim dari jauh, petugas akan meninjaunya lebih dulu.',
   },
   {
     id: 'jaki',
@@ -31,7 +31,7 @@ const FAQ_ITEMS = [
 const FAQ_TAGS = [
   { id: 'all', label: 'Semua Pertanyaan' },
   { id: 'akun', label: 'Akun & Privasi' },
-  { id: 'validasi', label: 'Validasi 100m' },
+  { id: 'validasi', label: 'Verifikasi Laporan' },
   { id: 'jaki', label: 'JAKI & Kanal Resmi' },
 ];
 

@@ -2,14 +2,11 @@ import React, { useState } from 'react';
 import {
   MapPin,
   Search,
-  CheckCircle2,
   Zap,
   FlaskConical,
   Lightbulb,
   Droplets,
   Armchair,
-  Ruler,
-  AlertTriangle,
 } from 'lucide-react';
 import { DEMO_SPACES } from './RuangPilihanSection';
 
@@ -24,7 +21,6 @@ export const FiturDemoSection = ({ onToast }) => {
     Toilet: 'warn',
     Bangku: 'bad',
   });
-  const [dist, setDist] = useState(60);
 
   const handleSearchDemo = (keyword) => {
     const found = DEMO_SPACES.find((s) => s.nama.toLowerCase().includes(keyword.toLowerCase()));
@@ -85,7 +81,7 @@ export const FiturDemoSection = ({ onToast }) => {
               </div>
               <div style={{ marginTop: '8px', fontSize: '12px', color: 'var(--lp-teal)', fontWeight: 600 }}>
                 {selectedDemoSpace
-                  ? `${selectedDemoSpace.nama} (${selectedDemoSpace.kategori}, ${selectedDemoSpace.wilayah}) · Terhubung ke Satu Data Jakarta`
+                  ? `${selectedDemoSpace.nama} (${selectedDemoSpace.kategori}, ${selectedDemoSpace.wilayah})`
                   : 'Klik salah satu taman untuk melihat respon instan.'}
               </div>
             </div>
@@ -125,46 +121,6 @@ export const FiturDemoSection = ({ onToast }) => {
               </div>
               <div style={{ marginTop: '8px', fontSize: '12px', fontWeight: 700 }}>
                 Indeks Kesehatan Fasilitas: {healthPct}% ({healthGrade})
-              </div>
-            </div>
-          </div>
-
-          <div className="lp-card lp-rv">
-            <div className="lp-ico" aria-hidden="true">
-              <CheckCircle2 size={22} color="#0F766E" />
-            </div>
-            <h3>Validasi lokasi otomatis</h3>
-            <p>Laporan dicek lewat GPS dan foto dalam radius 100 meter, lalu dimoderasi petugas.</p>
-            <div className="lp-demo-box">
-              <div style={{ fontWeight: 700, marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Ruler size={14} color="#0F766E" />
-                <span>Tes Jarak Haversine:</span>
-              </div>
-              <input
-                type="range"
-                min="20"
-                max="300"
-                step="10"
-                value={dist}
-                aria-label="Simulasi jarak Haversine dalam meter"
-                onChange={(e) => setDist(Number(e.target.value))}
-                style={{ width: '100%', accentColor: '#0F766E' }}
-              />
-              <div
-                style={{
-                  marginTop: '6px',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  color: dist <= 100 ? '#047857' : '#92400E',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                {dist <= 100 ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
-                <span>
-                  Jarak: {dist} m — {dist <= 100 ? 'Dalam Radius (Auto-Tayang Langsung)' : 'Di Luar Batas 100m (Antrean Petugas)'}
-                </span>
               </div>
             </div>
           </div>
