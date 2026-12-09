@@ -1,0 +1,184 @@
+{
+  "react": {
+    "source": "svgl",
+    "url": "https://svgl.app/library/react_light.svg",
+    "file": "react.svg",
+    "bytes": 6534,
+    "dark_file": "react_dark.svg",
+    "dark_url": "https://svgl.app/library/react_dark.svg"
+  },
+  "vite": {
+    "source": "svgl",
+    "url": "https://svgl.app/library/vite.svg",
+    "file": "vite.svg",
+    "bytes": 10132
+  },
+  "axios": {
+    "source": "gilbarbara",
+    "url": "https://cdn.jsdelivr.net/gh/gilbarbara/logos/logos/axios.svg",
+    "file": "axios.svg",
+    "bytes": 6200
+  },
+  "fastapi": {
+    "source": "svgl",
+    "url": "https://svgl.app/library/fastapi.svg",
+    "file": "fastapi.svg",
+    "bytes": 280
+  },
+  "pydantic": {
+    "source": "gilbarbara",
+    "url": "https://cdn.jsdelivr.net/gh/gilbarbara/logos/logos/pydantic-icon.svg",
+    "file": "pydantic.svg",
+    "bytes": 1762
+  },
+  "sqlalchemy": {
+    "source": "devicon",
+    "url": "https://raw.githubusercontent.com/devicons/devicon/master/icons/sqlalchemy/sqlalchemy-original.svg",
+    "file": "sqlalchemy.svg",
+    "bytes": 2767
+  },
+  "pandas": {
+    "source": "devicon",
+    "url": "https://raw.githubusercontent.com/devicons/devicon/master/icons/pandas/pandas-original.svg",
+    "file": "pandas.svg",
+    "bytes": 462
+  },
+  "supabase": {
+    "source": "svgl",
+    "url": "https://svgl.app/library/supabase.svg",
+    "file": "supabase.svg",
+    "bytes": 1082
+  },
+  "postgresql": {
+    "source": "svgl",
+    "url": "https://svgl.app/library/postgresql.svg",
+    "file": "postgresql.svg",
+    "bytes": 3944
+  },
+  "leaflet": {
+    "source": "gilbarbara",
+    "url": "https://cdn.jsdelivr.net/gh/gilbarbara/logos/logos/leaflet.svg",
+    "file": "leaflet.svg",
+    "bytes": 8400
+  },
+  "swiper": {
+    "source": "devicon",
+    "url": "https://raw.githubusercontent.com/devicons/devicon/master/icons/swiper/swiper-original.svg",
+    "file": "swiper.svg",
+    "bytes": 1957
+  },
+  "reactrouter": {
+    "source": "devicon",
+    "url": "https://raw.githubusercontent.com/devicons/devicon/master/icons/reactrouter/reactrouter-original.svg",
+    "file": "reactrouter.svg",
+    "bytes": 1286
+  },
+  "rr": {
+    "source": "svgl",
+    "url": "https://svgl.app/library/reactrouter.svg",
+    "file": "rr.svg",
+    "bytes": 1803
+  },
+  "key": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/key.svg",
+    "file": "key.svg",
+    "bytes": 427
+  },
+  "lock": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/lock.svg",
+    "file": "lock.svg",
+    "bytes": 381
+  },
+  "db": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/database.svg",
+    "file": "db.svg",
+    "bytes": 405
+  },
+  "route": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/route.svg",
+    "file": "route.svg",
+    "bytes": 404
+  },
+  "clock": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/clock.svg",
+    "file": "clock.svg",
+    "bytes": 344
+  },
+  "shield": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/shield-check.svg",
+    "file": "shield.svg",
+    "bytes": 495
+  },
+  "download": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/download.svg",
+    "file": "download.svg",
+    "bytes": 394
+  },
+  "chart": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/bar-chart-3.svg",
+    "file": "chart.svg",
+    "bytes": 399
+  },
+  "uvicorn": {
+    "source": "explicit",
+    "url": "https://raw.githubusercontent.com/encode/uvicorn/master/docs/uvicorn.png",
+    "file": "uvicorn.png",
+    "bytes": 437946
+  },
+  "alembic": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/arrow-right-left.svg",
+    "file": "alembic.svg",
+    "bytes": 397
+  },
+  "migrate": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/layers.svg",
+    "file": "migrate.svg",
+    "bytes": 584
+  },
+  "filter": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/filter.svg",
+    "file": "filter.svg",
+    "bytes": 444
+  },
+  "cog": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/cog.svg",
+    "file": "cog.svg",
+    "bytes": 695
+  },
+  "server": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/server.svg",
+    "file": "server.svg",
+    "bytes": 487
+  },
+  "waypoints": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/waypoints.svg",
+    "file": "waypoints.svg",
+    "bytes": 530
+  },
+  "users": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/users.svg",
+    "file": "users.svg",
+    "bytes": 456
+  },
+  "code": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/code-2.svg",
+    "file": "code.svg",
+    "bytes": 368
+  }
+}
