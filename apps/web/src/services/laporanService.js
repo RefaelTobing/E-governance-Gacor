@@ -43,6 +43,10 @@ const transformLaporanResponse = (raw) => {
     lokasiPilihan: raw.lat_lokasi_pilihan != null && raw.long_lokasi_pilihan != null
       ? { lat: raw.lat_lokasi_pilihan, lng: raw.long_lokasi_pilihan }
       : null,
+    jarakBrowserRp: raw.jarak_browser_rp ?? null,
+    jarakExifRp: raw.jarak_exif_rp ?? null,
+    latExif: raw.lat_exif ?? null,
+    longExif: raw.long_exif ?? null,
     // statusLabel murni untuk tampilan; status asli tetap dipakai untuk logika/API
     statusLabel: raw.status
       ? raw.status

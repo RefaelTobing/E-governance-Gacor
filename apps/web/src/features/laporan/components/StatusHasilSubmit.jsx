@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { CheckCircle2, Clock, Home, Send, Eye } from 'lucide-react';
 import { Button, Card, CardBody, StatusBadge } from '../../../components';
-import { STATUS_LAPORAN } from '../../../config/constants';
+import { STATUS_LAPORAN, FAKE_GPS_THRESHOLD_M } from '../../../config/constants';
 
 // Status yang dianggap sudah tayang menurut kontrak backend
 // (backend/app/schemas/laporan.py: STATUS_TAYANG).
@@ -17,15 +17,20 @@ const STATUS_TAYANG = [
  * ke UI publik (lihat catatan FE-17).
  */
 const buildAlasanMenunggu = (result) => {
+  const ambangKm = FAKE_GPS_THRESHOLD_M / 1000;
   const alasan = [];
   if (result?.jarakExifRp == null) {
-    alasan.push('Foto tidak menyertakan data lokasi (EXIF)');
+    alasan.push('Foto tidak menyertakan informasi lokasi');
+  } else if (result.jarakExifRp > ambangKm) {
+    alasan.push('Lokasi pengambilan foto berada di luar area ruang publik');
   }
   if (result?.jarakBrowserRp == null) {
     alasan.push('Lokasi perangkat tidak terdeteksi');
+  } else if (result.jarakBrowserRp > ambangKm) {
+    alasan.push('Lokasi perangkat Anda berada di luar area ruang publik');
   }
   if (alasan.length === 0) {
-    alasan.push('Lokasi terdeteksi di luar area ruang publik');
+    alasan.push('Laporan memerlukan verifikasi pengelola terlebih dahulu');
   }
   return alasan;
 };
@@ -66,7 +71,7 @@ export const StatusHasilSubmit = ({
         badgeStatus: STATUS_LAPORAN.DIVERIFIKASI.key,
         badgeLabel: 'Laporan Tayang',
         heading: 'Laporan Anda Sudah Tayang',
-        body: 'Laporan Anda lolos validasi lokasi dan langsung ditayangkan sehingga dapat dilihat pengguna lain.',
+        body: 'Laporan Anda sudah tayang dan dapat dilihat pengguna lain.',
       }
     : {
         tint: 'var(--color-info-light)',
@@ -75,7 +80,7 @@ export const StatusHasilSubmit = ({
         badgeStatus: STATUS_LAPORAN.MENUNGGU_VERIFIKASI.key,
         badgeLabel: 'Menunggu Tinjauan Admin',
         heading: 'Laporan Menunggu Tinjauan Admin',
-        body: 'Laporan Anda memerlukan verifikasi lokasi oleh pengelola sebelum ditayangkan.',
+        body: 'Laporan Anda sedang menunggu tinjauan pengelola sebelum ditayangkan.',
       };
 
   const { Icon } = theme;
