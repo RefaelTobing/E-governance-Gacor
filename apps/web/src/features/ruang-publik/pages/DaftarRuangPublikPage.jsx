@@ -26,8 +26,9 @@ const ukuranHalamanAwal = () => {
     return PAGE_SIZE_OPTIONS[0];
   }
 };
-const SORT_OPTIONS = ['Jarak Terdekat', 'Kondisi Terbaik'];
+const SORT_OPTIONS = ['Rekomendasi', 'Jarak Terdekat', 'Kondisi Terbaik'];
 const SORT_LABELS = {
+  rekomendasi: 'Rekomendasi',
   terdekat: 'Jarak Terdekat',
   kondisi: 'Kondisi Terbaik'
 };
@@ -66,7 +67,7 @@ export const DaftarRuangPublikPage = () => {
   const [searchTerm, setSearchTerm] = useState(queryParam);
   const [selectedWilayah, setSelectedWilayah] = useState('Semua Wilayah');
   const [selectedKategori, setSelectedKategori] = useState(categoryParam);
-  const [sortBy, setSortBy] = useState('terdekat');
+  const [sortBy, setSortBy] = useState('rekomendasi');
   const [ukuranHalaman, setUkuranHalaman] = useState(ukuranHalamanAwal);
   const [selectedRadius, setSelectedRadius] = useState(() => {
     const radiusParam = searchParams.get('radius');
@@ -187,6 +188,14 @@ export const DaftarRuangPublikPage = () => {
       });
 
     return hasil.sort((a, b) => {
+      if (sortBy === 'rekomendasi') {
+        const adaFotoA = Boolean(a.image);
+        const adaFotoB = Boolean(b.image);
+        if (adaFotoA !== adaFotoB) {
+          return adaFotoB ? 1 : -1;
+        }
+        return (a.jarak_km ?? Number.POSITIVE_INFINITY) - (b.jarak_km ?? Number.POSITIVE_INFINITY);
+      }
       if (sortBy === 'kondisi') {
         const scoreA = (a.stats?.baik || 0) - (a.stats?.rusak || 0);
         const scoreB = (b.stats?.baik || 0) - (b.stats?.rusak || 0);

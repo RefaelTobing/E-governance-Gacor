@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { DaftarRuangPublikPage } from './DaftarRuangPublikPage';
 
-// Data uji: tiga ruang publik dengan jarak & kategori berbeda supaya filter
+import { getAllPublicSpaces } from '../../../services/ruangPublikService';
 // jarak/kategori/teks punya sesuatu untuk disaring.
 const DATA = [
   { id: 'a', nama: 'Taman Suropati', alamat: 'Menteng', kategori_id: 'taman-kota', wilayah: 'Jakarta Pusat', jarak_km: 2, fasilitas: [], stats: { baik: 3, rusak: 0 } },
@@ -100,5 +100,18 @@ describe('DaftarRuangPublikPage - filter', () => {
 
     // EmptyState selalu merender judul; pastikan bukan sekadar layar kosong.
     expect(document.body.textContent.toLowerCase()).toMatch(/tidak|belum|kosong/);
+  });
+
+  it('memprioritaskan ruang publik bergambar di urutan teratas halaman pertama', async () => {
+    getAllPublicSpaces.mockResolvedValueOnce([
+      { id: 'tanpa-foto', nama: 'Taman Dekat Tanpa Foto', alamat: 'Menteng', kategori_id: 'taman-kota', wilayah: 'Jakarta Pusat', jarak_km: 1, image: null, fasilitas: [], stats: { baik: 2, rusak: 0 } },
+      { id: 'dengan-foto', nama: 'Taman Agak Jauh Berfoto', alamat: 'Kebayoran', kategori_id: 'taman-kota', wilayah: 'Jakarta Selatan', jarak_km: 5, image: '/uploads/taman.jpg', fasilitas: [], stats: { baik: 2, rusak: 0 } },
+    ]);
+
+    renderHalaman();
+    await waitFor(() => expect(screen.getByText('Taman Agak Jauh Berfoto')).toBeInTheDocument());
+
+    const judulKartu = screen.getAllByRole('heading', { level: 3 }).map((el) => el.textContent);
+    expect(judulKartu).toEqual(['Taman Agak Jauh Berfoto', 'Taman Dekat Tanpa Foto']);
   });
 });

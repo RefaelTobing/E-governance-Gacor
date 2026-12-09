@@ -1,7 +1,7 @@
 from typing import Optional, Sequence
 
 from fastapi import HTTPException, status
-from sqlalchemy import case, func, or_, select
+from sqlalchemy import case, exists, func, or_, select
 from sqlalchemy.orm import Session, contains_eager, joinedload, selectinload
 
 from app.models.base import utcnow
@@ -35,6 +35,28 @@ def _haversine_km(lat: float, lng: float):
             (haversine_mid > 1.0, 1.0),
             else_=haversine_mid,
         )
+    )
+
+
+def _ekspresi_punya_gambar():
+    """Prioritaskan ruang publik yang punya foto resmi, laporan tayang, atau image_url."""
+    punya_foto_resmi = exists().where(RuangPublikFoto.ruang_publik_id == RuangPublik.id)
+    punya_foto_laporan = exists().where(
+        Laporan.ruang_publik_id == RuangPublik.id,
+        Laporan.status.in_(STATUS_TAYANG),
+        Laporan.foto_url.isnot(None),
+        Laporan.foto_url != "",
+    )
+    return case(
+        (
+            or_(
+                (RuangPublik.image_url.isnot(None) & (RuangPublik.image_url != "")),
+                punya_foto_resmi,
+                punya_foto_laporan,
+            ),
+            1,
+        ),
+        else_=0,
     )
 
 
@@ -98,7 +120,7 @@ def search_ruang_publik(
     if jarak is not None:
         stmt = stmt.order_by(jarak)
     else:
-        stmt = stmt.order_by(RuangPublik.nama)
+        stmt = stmt.order_by(_ekspresi_punya_gambar().desc(), RuangPublik.nama)
 
     stmt = stmt.offset(skip).limit(limit)
 
