@@ -131,6 +131,13 @@ class LaporanStatusResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class KategoriStatsItem(BaseModel):
+    """Satu baris ringkasan distribusi jenis masalah laporan."""
+
+    kategori: str
+    jumlah: int
+
+
 class LaporanFlagResponse(BaseModel):
     """Hasil flag laporan tayang (BE-25). flag_count = jumlah pelapor berbeda."""
 

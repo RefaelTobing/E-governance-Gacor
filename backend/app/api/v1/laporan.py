@@ -12,6 +12,7 @@ from app.api.deps import (
 from app.models.laporan import Laporan
 from app.models.user import User
 from app.schemas.laporan import (
+    KategoriStatsItem,
     LaporanApproveRequest,
     LaporanCreate,
     LaporanDetailResponse,
@@ -215,6 +216,15 @@ def get_moderasi_stats(
 ):
     """Statistik antrian moderasi."""
     return crud_laporan.get_moderasi_stats(db)
+
+
+@router.get("/stats/kategori", response_model=list[KategoriStatsItem])
+def get_kategori_stats(
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_admin),
+):
+    """Distribusi jenis masalah laporan untuk Ringkasan Kategori dashboard."""
+    return crud_laporan.get_kategori_stats(db)
 
 
 @router.get("/{laporan_id}", response_model=LaporanDetailResponse)

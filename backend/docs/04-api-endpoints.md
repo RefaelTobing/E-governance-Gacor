@@ -60,6 +60,7 @@ Swagger UI (bisa dicoba langsung): http://localhost:8000/docs
 | `PATCH` | `/api/v1/reports/{id}/status` | **Admin** | Update status + tulis timeline |
 | `GET` | `/api/v1/reports/stats/dashboard` | **Admin** | 4 kartu statistik dashboard |
 | `GET` | `/api/v1/reports/stats/moderasi` | **Admin** | Antrian moderasi + selesai pekan ini |
+| `GET` | `/api/v1/reports/stats/kategori` | **Admin** | Distribusi jenis masalah laporan (top 5) |
 | `GET` | `/api/v1/admin/reports` | **Admin** | Antrian tinjauan: semua status, filter `status` kanonik/`semua` (BE-28/BE-52) |
 | `GET` | `/api/v1/admin/reports/flagged` | **Admin** | Daftar laporan ter-flag pengguna lain + `flag_count`, urut terbanyak (BE-31) |
 | `POST` | `/api/v1/admin/reports/{id}/approve` | **Admin** | Setujui laporan: status -> `diverifikasi` + timeline (BE-29) |
@@ -425,6 +426,16 @@ curl -X POST http://localhost:8000/api/v1/reports/<id>/flag -H "Authorization: B
 { "antrian_moderasi": 7, "selesai_pekan_ini": 3 }
 ```
 `selesai_pekan_ini` dihitung dari `laporan_timeline` (kapan status benar jadi `selesai`), awal pekan = Senin.
+
+### `GET /api/v1/reports/stats/kategori` - Admin
+```json
+[
+  { "kategori": "Lampu Mati / Penerangan", "jumlah": 2 },
+  { "kategori": "Fasilitas Rusak / Patah", "jumlah": 1 },
+  { "kategori": "Lainnya", "jumlah": 1 }
+]
+```
+Menghitung semua status laporan, kelompok `jenis_masalah` kosong/NULL menjadi `Lainnya`, maksimal 5 baris.
 
 ---
 

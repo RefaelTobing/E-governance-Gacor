@@ -9,19 +9,46 @@ import {
   CheckCircle2,
   MapPin,
   Lightbulb,
-  Droplets,
-  Armchair
+  Droplets
 } from 'lucide-react';
 import { MOCK_DASHBOARD_STATS } from '../../../data/mockData';
 import { Button, Card, CardBody, StatusBadge, SearchInput, EmptyState, Skeleton } from '../../../components';
-import { getAdminReports, getDashboardStats } from '../../../services/laporanService';
+import { getAdminReports, getDashboardStats, getKategoriStats } from '../../../services/laporanService';
+import { riwayatSync } from '../../../services/syncService';
 import PetaDashboardAdmin from '../components/PetaDashboardAdmin';
+
+const IKON_KATEGORI = {
+  'Lampu Mati / Penerangan': Lightbulb,
+  'Fasilitas Rusak / Patah': Wrench,
+  'Toilet Tidak Berfungsi / Kotor': Droplets,
+};
+
+const formatWaktu = (iso) => {
+  if (!iso) return null;
+  return new Date(iso).toLocaleString('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
+
+const labelPembaruan = (run) => {
+  if (!run) return 'Belum ada sinkronisasi';
+  const waktu = formatWaktu(run.selesai || run.mulai);
+  if (!waktu) return 'Belum ada sinkronisasi';
+  return `Pembaruan: ${waktu} WIB${run.status === 'berjalan' ? ' (berjalan)' : ''}`;
+};
 
 export const DashboardPage = () => {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [laporanList, setLaporanList] = useState([]);
   const [stats, setStats] = useState(MOCK_DASHBOARD_STATS);
+  const [kategoriStats, setKategoriStats] = useState([]);
+  const [terakhirSync, setTerakhirSync] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -32,13 +59,17 @@ export const DashboardPage = () => {
       setIsLoading(true);
       setErrorMsg('');
       try {
-        const [reportsData, statsData] = await Promise.all([
+        const [reportsData, statsData, kategoriData, riwayat] = await Promise.all([
           getAdminReports(),
-          getDashboardStats()
+          getDashboardStats(),
+          getKategoriStats().catch(() => []),
+          riwayatSync(1).catch(() => []),
         ]);
         if (isMounted) {
           setLaporanList(reportsData);
           if (statsData) setStats(statsData);
+          setKategoriStats(Array.isArray(kategoriData) ? kategoriData : []);
+          setTerakhirSync(Array.isArray(riwayat) && riwayat.length > 0 ? riwayat[0] : null);
         }
       } catch (err) {
         if (isMounted) {
@@ -102,7 +133,7 @@ export const DashboardPage = () => {
 
         <div style={{ display: 'flex', gap: '8px' }}>
           <Button variant="outline" size="sm" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <Calendar size={14} /> Pembaruan: Hari Ini, 10:45 WIB
+            <Calendar size={14} /> {isLoading ? 'Memuat pembaruan...' : labelPembaruan(terakhirSync)}
           </Button>
           <Button variant="primary" size="sm" onClick={handleUnduhCsv} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
             <Download size={14} /> Unduh Laporan (CSV)
@@ -203,30 +234,31 @@ export const DashboardPage = () => {
             <p className="text-caption" style={{ marginBottom: 'var(--space-md)' }}>Distribusi masalah fasilitas terlapor.</p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div style={{ backgroundColor: 'var(--color-bg-main)', padding: '10px 14px', borderRadius: 'var(--radius-md)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="text-small" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <Wrench size={14} color="var(--color-primary)" /> Fasilitas Rusak
-                </span>
-                <strong style={{ color: 'var(--color-primary)' }}>54 Kasus</strong>
-              </div>
-              <div style={{ backgroundColor: 'var(--color-bg-main)', padding: '10px 14px', borderRadius: 'var(--radius-md)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="text-small" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <Lightbulb size={14} color="var(--color-primary)" /> Lampu Mati
-                </span>
-                <strong style={{ color: 'var(--color-primary)' }}>42 Kasus</strong>
-              </div>
-              <div style={{ backgroundColor: 'var(--color-bg-main)', padding: '10px 14px', borderRadius: 'var(--radius-md)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="text-small" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <Droplets size={14} color="var(--color-primary)" /> Masalah Kebersihan
-                </span>
-                <strong style={{ color: 'var(--color-primary)' }}>32 Kasus</strong>
-              </div>
-              <div style={{ backgroundColor: 'var(--color-bg-main)', padding: '10px 14px', borderRadius: 'var(--radius-md)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="text-small" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <Armchair size={14} color="var(--color-primary)" /> Bangku Rusak
-                </span>
-                <strong style={{ color: 'var(--color-primary)' }}>20 Kasus</strong>
-              </div>
+              {isLoading ? (
+                [1, 2, 3].map((n) => (
+                  <Skeleton key={`kategori-skeleton-${n}`} height="40px" borderRadius="var(--radius-md)" />
+                ))
+              ) : kategoriStats.length > 0 ? (
+                kategoriStats.map((item) => {
+                  const Icon = IKON_KATEGORI[item.kategori] || ClipboardList;
+                  return (
+                    <div
+                      key={item.kategori}
+                      style={{ backgroundColor: 'var(--color-bg-main)', padding: '10px 14px', borderRadius: 'var(--radius-md)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}
+                    >
+                      <span className="text-small" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+                        <Icon size={14} color="var(--color-primary)" style={{ flexShrink: 0 }} />
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.kategori}</span>
+                      </span>
+                      <strong style={{ color: 'var(--color-primary)', whiteSpace: 'nowrap' }}>{item.jumlah} Kasus</strong>
+                    </div>
+                  );
+                })
+              ) : (
+                <p className="text-small" style={{ color: 'var(--color-text-muted)', margin: 0 }}>
+                  Belum ada data kategori laporan.
+                </p>
+              )}
             </div>
           </CardBody>
         </Card>

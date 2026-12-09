@@ -10,9 +10,9 @@ Pengujian dijalankan sepenuhnya lokal memakai SQLite sementara dan folder upload
 
 | Area | Hasil |
 |---|---|
-| Backend unit test | **193/193 lulus** (16 file) |
-| Frontend unit test | **50/50 lulus** (8 file) |
-| Build produksi frontend | **Lulus** (2109 modul, 5,07 detik) |
+| Backend unit test | **196/196 lulus** (16 file) |
+| Frontend unit test | **56/56 lulus** (9 file) |
+| Build produksi frontend | **Lulus** |
 | Validasi ETL | **Lulus dengan catatan kualitas data** |
 | Black-box API | **258/258 lulus** |
 | Beban & konkurensi | **850/850 request sukses**, 20/20 tulis paralel unik |
@@ -36,14 +36,18 @@ Optimasi quick wins sudah diterapkan:
 
 > Lampiran output mentah di bawah adalah baseline pengujian sebelum optimasi performa. Angka frontend terbaru ada di tabel ringkasan dan bagian ini.
 
+## Update Dashboard Admin (2026-11-04)
+
+- "Pembaruan" dashboard memakai run ETL terakhir dari `GET /admin/sync-data`, bukan teks hardcode.
+- "Ringkasan Kategori" memakai endpoint baru `GET /api/v1/reports/stats/kategori` (semua status, top 5, nilai kosong menjadi `Lainnya`).
+- Verifikasi: `pytest tests/unit -q` **196 passed**; `npm test` **56 passed**; `npm run build` sukses.
+
 ## Perubahan Test yang Dilakukan
 
-Dua test lama sudah tidak sesuai dengan kode saat ini, lalu diperbaiki:
+1. `backend/tests/unit/test_admin_guard.py` — endpoint like/unlike galeri (`POST`/`DELETE /api/v1/public-spaces/{ruang_publik_id}/photos/like`) ditambahkan ke allowlist endpoint tulis publik. Endpoint ini memang untuk warga login, bukan admin.
+2. `apps/web/src/components/StatusBadge.test.jsx` — ekspektasi tetap `.badge-success` untuk status `selesai`, mengikuti `STATUS_LAPORAN.SELESAI.badgeType = 'success'` di `apps/web/src/config/constants.js`.
 
-1. `backend/tests/unit/test_admin_guard.py` — endpoint like/unlike (`POST`/`DELETE /api/v1/reports/{laporan_id}/like`) ditambahkan ke allowlist endpoint tulis publik. Endpoint ini memang untuk warga login, bukan admin.
-2. `apps/web/src/components/StatusBadge.test.jsx` — ekspektasi kelas badge untuk status `selesai` diubah dari `.badge-success` menjadi `.badge-neutral`, mengikuti `STATUS_LAPORAN.SELESAI.badgeType = 'neutral'` di `apps/web/src/config/constants.js`.
-
-Tidak ada kode produksi yang diubah.
+Perubahan di atas hanya menyentuh test/harness, bukan kode produksi.
 
 ## 1. Backend Unit Test
 

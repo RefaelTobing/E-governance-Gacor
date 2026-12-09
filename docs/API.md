@@ -47,6 +47,7 @@ Swagger UI: <http://localhost:8000/docs>
 | `POST` | `/api/v1/reports/{report_id}/flag` | **Login** | Tandai laporan tayang tidak pantas (BE-25) |
 | `PATCH` | `/api/v1/reports/{report_id}/status` | **Admin** | Perbarui status proses laporan fasilitas |
 | `GET` | `/api/v1/reports/stats/moderasi` | **Admin** | Statistik antrian moderasi untuk dashboard admin |
+| `GET` | `/api/v1/reports/stats/kategori` | **Admin** | Distribusi laporan per jenis masalah (top 5) |
 | `GET` | `/api/v1/users` | **Admin** | Daftar petugas |
 | `POST` | `/api/v1/users` | **Admin** | Tambah petugas |
 | `PATCH` | `/api/v1/users/{user_id}` | **Admin** | Ganti nama / reset sandi |
@@ -809,6 +810,20 @@ Pembaruan status laporan oleh admin/petugas (`menunggu_verifikasi` -> `diverifik
 ### `GET /api/v1/reports/stats/moderasi`
 
 Statistik antrian laporan yang menunggu tinjauan dan moderasi petugas. Khusus role `admin`.
+
+### `GET /api/v1/reports/stats/kategori`
+
+Distribusi laporan per `jenis_masalah`, semua status laporan, urut jumlah terbanyak. Khusus role `admin`.
+
+```json
+[
+  { "kategori": "Lampu Mati / Penerangan", "jumlah": 2 },
+  { "kategori": "Fasilitas Rusak / Patah", "jumlah": 1 },
+  { "kategori": "Lainnya", "jumlah": 1 }
+]
+```
+
+Laporan tanpa `jenis_masalah` atau bernilai kosong dikelompokkan sebagai `Lainnya`. Maksimal 5 kategori.
 
 ---
 

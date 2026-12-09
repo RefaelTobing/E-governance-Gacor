@@ -304,6 +304,17 @@ export const getDashboardStats = async () => {
 };
 
 /**
+ * Distribusi laporan per jenis masalah untuk Ringkasan Kategori dashboard.
+ * Endpoint admin; urutan sudah dari jumlah terbanyak.
+ */
+export const getKategoriStats = async () => {
+  const raw = await api.get('/api/v1/reports/stats/kategori');
+  return Array.isArray(raw)
+    ? raw.map((item) => ({ kategori: item.kategori, jumlah: item.jumlah }))
+    : [];
+};
+
+/**
  * Ambil data statistik antrian moderasi.
  */
 export const getModerasiStats = async () => {

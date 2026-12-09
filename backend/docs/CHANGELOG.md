@@ -24,6 +24,7 @@ Changelog ini ditulis **bersamaan** dengan saat task dicentang di
 ## 2026-11-04
 
 - **[Chore]** Optimasi performa gambar & peta - frontend memakai logo WebP 128/256 px (552 KB -> 5/11 KB), hero WebP (total ~1,2 MB -> ~580 KB) dengan lazy loading slide non-pertama, atribut `loading`/`decoding` pada gambar kartu/galeri, batch `getAllPublicSpaces` per gelombang paralel (1200 baris: 2 RTT, bukan 3), dan peta OSM di-mount saat mendekati viewport dengan `preferCanvas`/`updateWhenIdle`/`keepBuffer`/`detectRetina=false` + ikon marker bersama. Backend: GZip respons >1 KB (`ENABLE_GZIP`, default true), `Cache-Control: public, max-age=31536000, immutable` untuk `/uploads`, dan resize upload ke maksimal 1600 px + WebP q82 dengan EXIF tetap dipertahankan. Verifikasi: `pytest tests/unit -q` **193 passed**; `npm test` **50 passed**; `npm run build` sukses; black-box **258/258**; Playwright **24 passed**; cek manual GZip + Cache-Control + resize upload 2400x1800 -> 1600x1200 lulus.
+- **[Chore]** Dashboard admin memakai data nyata - "Pembaruan" tidak lagi hardcode, diambil dari run ETL terakhir (`GET /admin/sync-data`, format WIB); "Ringkasan Kategori" tidak lagi angka dummy, memakai endpoint baru `GET /api/v1/reports/stats/kategori` (top 5 `jenis_masalah`, semua status, nilai kosong menjadi `Lainnya`). Verifikasi: endpoint 401/403/200 dan agregasi/urutan diuji; `pytest tests/unit -q` **196 passed**, `npm test` **56 passed**, `npm run build` sukses.
 
 ---
 

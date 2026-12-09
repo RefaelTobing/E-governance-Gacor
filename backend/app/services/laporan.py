@@ -337,6 +337,30 @@ def get_dashboard_stats(db: Session) -> dict:
         "selesai": selesai
     }
 
+def get_kategori_stats(db: Session, limit: int = 5) -> list[dict]:
+    """Distribusi laporan per `jenis_masalah`, urut jumlah terbanyak.
+
+    Nilai kosong/NULL dikelompokkan sebagai "Lainnya" agar laporan tanpa
+    kategori tetap terhitung dan tidak hilang dari ringkasan dashboard.
+    """
+    kategori = func.coalesce(
+        func.nullif(func.trim(Laporan.jenis_masalah), ""),
+        "Lainnya",
+    ).label("kategori")
+    jumlah = func.count(Laporan.id).label("jumlah")
+
+    stmt = (
+        select(kategori, jumlah)
+        .group_by(kategori)
+        .order_by(jumlah.desc(), kategori.asc())
+        .limit(limit)
+    )
+    return [
+        {"kategori": row.kategori, "jumlah": int(row.jumlah)}
+        for row in db.execute(stmt).all()
+    ]
+
+
 def get_moderasi_stats(db: Session) -> dict:
     menunggu = db.query(Laporan).filter(Laporan.status == "menunggu_verifikasi").count()
 
