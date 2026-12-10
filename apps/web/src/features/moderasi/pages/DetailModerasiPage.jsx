@@ -285,10 +285,18 @@ export const DetailModerasiPage = () => {
       </Card>
 
       {/* MAIN TWO COLUMN GRID */}
-      <div className="grid-split" style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: 'var(--space-2xl)' }}>
+      <div
+        className="grid-split"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1fr) 360px',
+          gap: 'var(--space-2xl)',
+          alignItems: 'start'
+        }}
+      >
         {/* LEFT COLUMN: REPORT DETAILS */}
-        <div>
-          <Card style={{ marginBottom: 'var(--space-xl)' }}>
+        <div style={{ minWidth: 0 }}>
+          <Card style={{ marginBottom: 'var(--space-xl)', height: 'auto' }}>
             <CardBody>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
                 <span className="badge badge-info" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
@@ -351,7 +359,7 @@ export const DetailModerasiPage = () => {
               </div>
 
               {/* BUKTI FOTO */}
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <span className="text-caption" style={{ fontWeight: 700, display: 'block', marginBottom: '8px' }}>BUKTI FOTO WARGA & POSISI TERDATA</span>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)' }}>
                   {laporan.foto ? (
@@ -390,9 +398,9 @@ export const DetailModerasiPage = () => {
         </div>
 
         {/* RIGHT COLUMN: ACTION PANEL & TIMELINE */}
-        <div>
+        <div style={{ minWidth: 0 }}>
           {/* Action Box Petugas */}
-          <Card style={{ marginBottom: 'var(--space-xl)' }}>
+          <Card style={{ marginBottom: 'var(--space-xl)', height: 'auto' }}>
             <CardBody>
               <h3 className="h3" style={{ fontSize: '18px', marginBottom: '6px' }}>
                 Tindakan Petugas
@@ -478,7 +486,7 @@ export const DetailModerasiPage = () => {
           </Card>
 
           {/* Audit Log Pembaruan */}
-          <Card>
+          <Card style={{ height: 'auto' }}>
             <CardBody>
               <h4 className="h3" style={{ fontSize: '16px', marginBottom: '12px' }}>
                 Catatan Pembaruan Timeline

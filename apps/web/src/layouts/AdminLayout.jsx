@@ -25,7 +25,7 @@ export const AdminLayout = () => {
   const location = useLocation();
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--color-bg-main)' }}>
+    <div className="admin-shell" style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--color-surface)' }}>
       {/* SIDEBAR ADMIN */}
       <aside
         style={{
@@ -155,7 +155,7 @@ export const AdminLayout = () => {
         </header>
 
         {/* Outlet Content */}
-        <main style={{ flex: 1, padding: '24px' }}>
+        <main style={{ flex: '0 0 auto', padding: '24px', backgroundColor: 'var(--color-bg-main)' }}>
           <Outlet />
         </main>
       </div>
@@ -181,6 +181,28 @@ export const AdminLayout = () => {
           background-color: var(--color-primary);
           color: white;
           font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+          .admin-shell {
+            display: block !important;
+          }
+
+          .admin-shell > aside {
+            position: relative !important;
+            width: 100% !important;
+            height: auto !important;
+            border-right: 0 !important;
+            border-bottom: 1px solid var(--color-border);
+          }
+
+          .admin-shell > div {
+            width: 100% !important;
+          }
+
+          .admin-shell > div > main {
+            padding: 16px !important;
+          }
         }
       `}</style>
     </div>
