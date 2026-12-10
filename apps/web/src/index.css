@@ -1821,9 +1821,6 @@ input[type="range"] {
     grid-template-columns: 1fr;
     gap: var(--space-xl);
   }
-  .navbar-menu {
-    display: none; /* simple mobile fallback */
-  }
 }
 
 .footer-brand-title {
@@ -2755,6 +2752,26 @@ input[type="range"] {
   }
 }
 
+/* Di layar kecil tabel lebih lebar dari viewport; beri petunjuk geser
+   supaya kolom terakhir tidak terlihat terpotong tanpa alasan. */
+.table-scroll-hint {
+  display: none;
+  margin: 0 0 var(--space-sm);
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.table-scroll {
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  .table-scroll-hint {
+    display: block;
+  }
+}
+
 /* Navbar publik: jangan hilangkan navigasi di mobile, jadikan menu
    scroll horizontal dan biarkan baris navbar membungkus. */
 @media (max-width: 768px) {
@@ -2765,14 +2782,47 @@ input[type="range"] {
     padding-top: var(--space-sm);
     padding-bottom: var(--space-sm);
   }
+  /* Nav adalah pembungkus <ul>, jadi dialah yang harus jadi baris penuh. */
+  .navbar-container > nav {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    min-width: 0;
+  }
   .navbar-menu {
     display: flex;
-    order: 3;
     width: 100%;
     overflow-x: auto;
     gap: var(--space-md);
     padding-bottom: 4px;
     -webkit-overflow-scrolling: touch;
+  }
+  .navbar-menu > li {
+    flex: none;
+  }
+  .navbar-actions {
+    margin-left: auto;
+    gap: var(--space-sm);
+  }
+}
+
+/* Di ponsel paling sempit, tiga menu tidak muat satu baris. Bungkus daripada
+   memotong "Laporan Saya" di tepi layar. */
+@media (max-width: 400px) {
+  .navbar-menu {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 4px 8px;
+  }
+  .nav-link {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .navbar-actions {
+    gap: 4px;
+  }
+  .navbar-actions .btn {
+    padding-inline: 10px;
   }
 }
 

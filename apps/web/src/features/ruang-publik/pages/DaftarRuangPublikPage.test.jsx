@@ -9,11 +9,18 @@ const DATA = [
   { id: 'a', nama: 'Taman Suropati', alamat: 'Menteng', kategori_id: 'taman-kota', wilayah: 'Jakarta Pusat', jarak_km: 2, fasilitas: [], stats: { baik: 3, rusak: 0 } },
   { id: 'b', nama: 'RPTRA Ceria', alamat: 'Kebayoran', kategori_id: 'rptra', wilayah: 'Jakarta Selatan', jarak_km: 7, fasilitas: [], stats: { baik: 1, rusak: 1 } },
   { id: 'c', nama: 'Taman Jauh', alamat: 'Cakung', kategori_id: 'taman-kota', wilayah: 'Jakarta Timur', jarak_km: 40, fasilitas: [], stats: { baik: 0, rusak: 2 } },
+  { id: 'd', nama: 'Taman Tanpa Jarak', alamat: 'Pasar Minggu', kategori_id: 'taman-kota', wilayah: 'Jakarta Selatan', jarak_km: null, fasilitas: [], stats: { baik: 1, rusak: 0 } },
 ];
+
+// Pin radius bawaan supaya hasil tes tidak ikut berubah saat .env diubah.
+vi.mock('../../../config/constants', async (importOriginal) => ({
+  ...(await importOriginal()),
+  DEFAULT_RADIUS_KM: 10,
+}));
 
 vi.mock('../../../services/ruangPublikService', () => ({
   getAllPublicSpaces: vi.fn(() => Promise.resolve(DATA)),
-  getPublicSpacesStats: vi.fn(() => Promise.resolve({ total: 3 })),
+  getPublicSpacesStats: vi.fn(() => Promise.resolve({ total: 4 })),
 }));
 
 vi.mock('../../../services/categoryService', () => ({
@@ -71,6 +78,14 @@ describe('DaftarRuangPublikPage - filter', () => {
     // 40 km > radius bawaan 10 km, jadi harus tersaring keluar.
     expect(screen.getByText('RPTRA Ceria')).toBeInTheDocument();
     expect(screen.queryByText('Taman Jauh')).not.toBeInTheDocument();
+  });
+
+  it('tetap menampilkan ruang publik tanpa jarak saat lokasi tidak tersedia', async () => {
+    renderHalaman();
+    await waitFor(() => expect(screen.getByText('Taman Suropati')).toBeInTheDocument());
+
+    // Backend mengirim jarak_km null tanpa izin lokasi; item tidak boleh dibuang.
+    expect(screen.getByText('Taman Tanpa Jarak')).toBeInTheDocument();
   });
 
   it('mengambil radius awal dari query string', async () => {

@@ -133,7 +133,7 @@ export const AntrianModerasiPage = () => {
       {/* FILTER CONTROLS */}
       <Card style={{ padding: 'var(--space-md)', marginBottom: 'var(--space-xl)' }}>
         <div style={{ display: 'flex', gap: 'var(--space-md)', flexWrap: 'wrap', alignItems: 'center' }}>
-          <div style={{ flex: 1, minWidth: '280px' }}>
+          <div style={{ flex: '1 1 260px', minWidth: 0 }}>
             <SearchInput
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -173,7 +173,8 @@ export const AntrianModerasiPage = () => {
       {/* DATA TABLE */}
       <Card>
         <CardBody>
-          <div style={{ overflowX: 'auto' }}>
+          <p className="table-scroll-hint">Geser tabel ke samping untuk melihat kolom lainnya.</p>
+          <div className="table-scroll" style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
               <thead>
                 <tr style={{ backgroundColor: 'var(--color-bg-main)', borderBottom: '2px solid var(--color-border)', textAlign: 'left' }}>

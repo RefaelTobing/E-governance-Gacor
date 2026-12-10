@@ -52,7 +52,7 @@ export const AdminLayout = () => {
             <span className="text-caption" style={{ fontWeight: 700, padding: '0 12px 8px', display: 'block', color: 'var(--color-text-muted)' }}>
               ADMINISTRASI
             </span>
-            <nav style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <nav className="admin-nav" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
               <NavLink
                 to="/dashboard"
                 end
@@ -202,6 +202,21 @@ export const AdminLayout = () => {
 
           .admin-shell > div > main {
             padding: 16px !important;
+          }
+
+          /* Menu admin dibungkus agar lima item tidak memakan tinggi sidebar
+             dan item aktif tetap terlihat tanpa digeser. */
+          .admin-shell .admin-nav {
+            flex-direction: row !important;
+            flex-wrap: wrap;
+            gap: 6px !important;
+            padding-bottom: 4px;
+          }
+
+          .admin-shell .admin-nav-item {
+            flex: none;
+            white-space: nowrap;
+            padding: 8px 12px;
           }
         }
       `}</style>

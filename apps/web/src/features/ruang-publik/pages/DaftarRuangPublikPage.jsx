@@ -197,7 +197,9 @@ export const DaftarRuangPublikPage = () => {
         || item.kategori_id === selectedKategori
         || item.kategori?.id === selectedKategori)
       .filter((item) => selectedWilayah === 'Semua Wilayah' || item.wilayah === selectedWilayah)
-      .filter((item) => item.jarak_km != null && item.jarak_km <= selectedRadius)
+      // Tanpa izin lokasi, backend mengirim jarak_km = null untuk semua item.
+      // Jangan buang item tersebut; filter radius hanya berlaku saat jarak diketahui.
+      .filter((item) => item.jarak_km == null || item.jarak_km <= selectedRadius)
       .filter((item) => {
         if (selectedFasilitas.length === 0) return true;
         return selectedFasilitas.every((syaratFasilitas) =>

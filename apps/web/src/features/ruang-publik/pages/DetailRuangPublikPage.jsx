@@ -453,7 +453,7 @@ export const DetailRuangPublikPage = () => {
           <Skeleton height="40px" width="50%" style={{ marginBottom: '8px' }} />
           <Skeleton height="20px" width="70%" />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--space-xl)', marginBottom: 'var(--space-3xl)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: 'var(--space-xl)', marginBottom: 'var(--space-3xl)' }}>
           <Card><CardBody><Skeleton height="260px" /></CardBody></Card>
           <Card><CardBody><Skeleton height="260px" /></CardBody></Card>
         </div>
@@ -592,7 +592,7 @@ export const DetailRuangPublikPage = () => {
       </div>
 
       {/* TOP ROW: PETA AKSES & JAM AKSESIBILITAS */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--space-xl)', marginBottom: 'var(--space-3xl)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: 'var(--space-xl)', marginBottom: 'var(--space-3xl)' }}>
         {/* Peta Akses & Batas Kawasan */}
         <Card>
           <CardBody>
@@ -972,7 +972,7 @@ export const DetailRuangPublikPage = () => {
         )}
 
         {isLoadingLaporan ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 'var(--space-lg)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: 'var(--space-lg)' }}>
             {[1, 2].map((n) => (
               <Card key={`sk-lap-${n}`}><CardBody><Skeleton height="80px" /></CardBody></Card>
             ))}
@@ -989,7 +989,7 @@ export const DetailRuangPublikPage = () => {
           </Card>
         ) : (
           <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 'var(--space-lg)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: 'var(--space-lg)' }}>
               {laporanTampil.map((lap) => {
                 const sudahDitandai = flaggedIds.includes(lap.id);
                 const laporanSendiri = user?.id && lap.userId && user.id === lap.userId;
@@ -1044,11 +1044,11 @@ export const DetailRuangPublikPage = () => {
       {/* BANNER CTA LAPORKAN MASALAH */}
       <Card style={{ backgroundColor: 'var(--color-primary-light)', border: '1px solid var(--color-primary)' }}>
         <CardBody style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-lg)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'var(--color-primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', minWidth: 0 }}>
+            <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'var(--color-primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <AlertTriangle size={24} color="var(--color-on-primary)" />
             </div>
-            <div>
+            <div style={{ minWidth: 0 }}>
               <h3 className="h3" style={{ color: 'var(--color-text-main)' }}>Ada fasilitas yang bermasalah?</h3>
               <p className="text-small" style={{ color: 'var(--color-text-muted)' }}>
                 Bantu informasikan masalah fasilitas kepada pengelola kota demi kenyamanan bersama.

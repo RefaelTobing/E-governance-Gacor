@@ -66,7 +66,8 @@ export const LaporanTerflagPage = () => {
       {/* DATA TABLE */}
       <Card>
         <CardBody>
-          <div style={{ overflowX: 'auto' }}>
+          <p className="table-scroll-hint">Geser tabel ke samping untuk melihat kolom lainnya.</p>
+          <div className="table-scroll" style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
               <thead>
                 <tr style={{ backgroundColor: 'var(--color-bg-main)', borderBottom: '2px solid var(--color-border)', textAlign: 'left' }}>

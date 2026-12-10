@@ -388,7 +388,7 @@ export const DashboardPage = () => {
       )}
 
       {/* ROW 1: PETA SEBARAN & RINGKASAN KATEGORI */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--space-xl)', marginBottom: 'var(--space-2xl)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: 'var(--space-xl)', marginBottom: 'var(--space-2xl)' }}>
         <Card>
           <CardBody>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-md)', gap: '8px', flexWrap: 'wrap' }}>
@@ -441,7 +441,7 @@ export const DashboardPage = () => {
       </div>
 
       {/* ROW 2: PRIORITAS LOKASI & REKAP WILAYAH */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--space-xl)', marginBottom: 'var(--space-2xl)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: 'var(--space-xl)', marginBottom: 'var(--space-2xl)' }}>
         {/* Prioritas Lokasi Bermasalah + SLA */}
         <Card>
           <CardBody>
@@ -629,7 +629,8 @@ export const DashboardPage = () => {
           </div>
 
           {/* DATA TABLE */}
-          <div style={{ overflowX: 'auto' }}>
+          <p className="table-scroll-hint">Geser tabel ke samping untuk melihat kolom lainnya.</p>
+          <div className="table-scroll" style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
               <thead>
                 <tr style={{ backgroundColor: 'var(--color-bg-main)', borderBottom: '2px solid var(--color-border)', textAlign: 'left' }}>

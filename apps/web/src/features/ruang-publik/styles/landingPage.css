@@ -224,6 +224,12 @@
   will-change: translate;
 }
 
+/* Awan SVG sempat menutupi judul di layar sempit karena urutan paint
+   layer dekoratif tidak eksplisit. */
+.lp-hero > .lp-layer {
+  z-index: 0;
+}
+
 .lp-sun {
   transition: transform 1s, fill 1s;
 }
@@ -1239,6 +1245,11 @@
   .lp-mapwrap {
     grid-template-columns: 1fr;
   }
+  /* aspect-ratio 3/2 + min-height 380px memaksa lebar 570px; biarkan
+     tinggi mengikuti min-height dan lebar mengikuti kolom grid. */
+  .lp-map {
+    aspect-ratio: auto;
+  }
   .lp-story {
     height: auto;
   }
@@ -1265,6 +1276,34 @@
   }
   .lp-pad {
     padding: 60px 0;
+  }
+  .lp-hero {
+    min-height: max(640px, calc(100svh - 64px));
+  }
+  .lp-hero-in {
+    padding: clamp(32px, 7vh, 56px) 16px 0;
+  }
+  .lp-hero h1 {
+    font-size: clamp(32px, 10vw, 40px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+  .lp-hero-in > p {
+    margin: 14px auto 20px;
+    font-size: 15px;
+    max-width: 100%;
+  }
+  .lp-hero .search-input-wrapper {
+    gap: 6px;
+  }
+  .lp-hero .search-input-wrapper > div {
+    min-width: 0;
+  }
+  .lp-hero .search-input-wrapper input {
+    min-width: 0;
+  }
+  .lp-hero .search-input-wrapper .btn {
+    padding-inline: 14px;
   }
 }
 
